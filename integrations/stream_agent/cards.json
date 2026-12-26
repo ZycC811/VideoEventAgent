@@ -1,0 +1,371 @@
+{
+  "purpose": "example",
+  "cards": [
+    {
+      "reference": {
+        "id": "zhy.experiment.event.helmet",
+        "version": 16,
+        "contentHash": "46413d58ce0562d66c9ecb9a45d4e33d5ea206c6414ba3ef106e91b98678ce7c"
+      },
+      "content": {
+        "key": "helmet",
+        "name": "未戴头盔",
+        "business_domains": [
+          "公安"
+        ],
+        "priority": "P2",
+        "discovery_hint": "骑两轮车的人；头部疑似裸露或头盔佩戴情况不清楚",
+        "exclusions": "明确戴盔者、行人、停车者不是此事件",
+        "definition": "检查整个片段中骑两轮车的人是否未戴头盔。行人、站立者和停放车辆排除。头盔必须戴在被判断骑手头上，挂车上或拿手里不算。不能凭衣服颜色推断；头部看不清保留无法判断。",
+        "verification_key": "helmet",
+        "observation": {
+          "minimum_context_seconds": 4,
+          "preferred_context_seconds": 8,
+          "maximum_verification_seconds": 12,
+          "camera_motion": "允许移动视角，但不能把摄像机运动当作目标运动；不支持本原型中分钟级停留判定"
+        },
+        "activation_primitive": "riding_person",
+        "screening": {
+          "scenes": [],
+          "objects": [
+            "person",
+            "two_wheeler"
+          ],
+          "behaviors": [
+            "riding"
+          ]
+        },
+        "screening_v2": {
+          "objects_any": [
+            "two_wheeler",
+            "person"
+          ],
+          "anchor_objects_any": [],
+          "missing_target": false,
+          "behavior_is_required_for_exclusion": false,
+          "context_requirements": [],
+          "source_note": "保留已有事件定义；本字段仅用于初筛",
+          "unsupported_object_policy": "retain_with_scene_or_anchor_evidence",
+          "not_detected_policy": "unknown_unless_coverage_validated",
+          "scene_is_context_hint": true,
+          "legacy_only": true
+        },
+        "screening_v3": {
+          "registry_ref": {
+            "id": "zhy.experiment.tool-aligned-options",
+            "version": 9,
+            "contentHash": "da12c89a3fef6fc578fed0ff55c063e7d59ca830e23236b54a7727450fc64f17"
+          },
+          "scenes": {
+            "required_any": [],
+            "associated_any": []
+          },
+          "objects": {
+            "required_roles": [
+              {
+                "role": "骑行人员",
+                "any_of": [
+                  "person"
+                ],
+                "min_count": 1
+              },
+              {
+                "role": "骑行载具",
+                "any_of": [
+                  "two_wheeler"
+                ],
+                "min_count": 1
+              }
+            ],
+            "associated_any": [],
+            "missing_target": false,
+            "target_types": [],
+            "count_rule": "同帧不同目标可证明多个必要角色；跨帧轨迹编号只作数量上界，可关联对象不参与排除"
+          },
+          "behaviors": {
+            "required_any": [
+              "riding"
+            ],
+            "associated_any": [],
+            "subject_types": [
+              "person",
+              "two_wheeler"
+            ]
+          },
+          "supplementary_conditions": [],
+          "rule": "必要场景、必要角色组、必要行为均须可能成立；同组或，不同角色与；未覆盖／观察不足保留候选"
+        }
+      }
+    },
+    {
+      "reference": {
+        "id": "zhy.experiment.event.parking",
+        "version": 17,
+        "contentHash": "2a4eb06d249c2c0ed7d39083e1a72c4064466e6c1228824364e72438bfa7970b"
+      },
+      "content": {
+        "key": "parking",
+        "name": "马路范围内违法停车",
+        "business_domains": [
+          "公安"
+        ],
+        "priority": "P1",
+        "discovery_hint": "汽车疑似停放在道路及其路侧，停车框或区域关系值得核查",
+        "exclusions": "行驶车辆、明确位于道路外边界之外的车辆不纳入",
+        "definition": "只检查摄像机所在马路及其路侧已停放的汽车，排除内部停车场、建筑前场和人行道另一侧车辆。以真实道路与抬高人行道、树池或绿化带的边界判断范围；零散花箱、花盆和道路白线不是道路外边界，花箱后若仍是同一道路仍须检查。白色停车位是供单车停放的白色框状区域，不是单独道路白线。车身大部分在框内不算违停，明确未停在位内算违停。行驶车辆排除，注意摄像机移动；看不到或看不清框线不能推断没有停车框。",
+        "verification_key": "parking",
+        "observation": {
+          "minimum_context_seconds": 4,
+          "preferred_context_seconds": 8,
+          "maximum_verification_seconds": 12,
+          "camera_motion": "允许移动视角，但不能把摄像机运动当作目标运动；不支持本原型中分钟级停留判定"
+        },
+        "activation_primitive": "parked_vehicle",
+        "screening": {
+          "scenes": [
+            "road"
+          ],
+          "objects": [
+            "car",
+            "truck"
+          ],
+          "behaviors": [
+            "stationary"
+          ]
+        },
+        "screening_v2": {
+          "objects_any": [
+            "car"
+          ],
+          "anchor_objects_any": [],
+          "missing_target": false,
+          "behavior_is_required_for_exclusion": false,
+          "context_requirements": [],
+          "source_note": "保留已有事件定义；本字段仅用于初筛",
+          "unsupported_object_policy": "retain_with_scene_or_anchor_evidence",
+          "not_detected_policy": "unknown_unless_coverage_validated",
+          "scene_is_context_hint": true,
+          "legacy_only": true
+        },
+        "screening_v3": {
+          "registry_ref": {
+            "id": "zhy.experiment.tool-aligned-options",
+            "version": 9,
+            "contentHash": "da12c89a3fef6fc578fed0ff55c063e7d59ca830e23236b54a7727450fc64f17"
+          },
+          "scenes": {
+            "required_any": [
+              "road"
+            ],
+            "associated_any": []
+          },
+          "objects": {
+            "required_roles": [
+              {
+                "role": "必要对象",
+                "any_of": [
+                  "car",
+                  "truck"
+                ],
+                "min_count": 1
+              }
+            ],
+            "associated_any": [],
+            "missing_target": false,
+            "target_types": [],
+            "count_rule": "同帧不同目标可证明多个必要角色；跨帧轨迹编号只作数量上界，可关联对象不参与排除"
+          },
+          "behaviors": {
+            "required_any": [
+              "stationary"
+            ],
+            "associated_any": [],
+            "subject_types": [
+              "car",
+              "truck"
+            ]
+          },
+          "supplementary_conditions": [],
+          "rule": "必要场景、必要角色组、必要行为均须可能成立；同组或，不同角色与；未覆盖／观察不足保留候选"
+        }
+      }
+    },
+    {
+      "reference": {
+        "id": "zhy.experiment.event.damage",
+        "version": 16,
+        "contentHash": "59567a9a009bd6071a1669d8dcc5a591760a67fde0b3dc76906b3217f74d39e5"
+      },
+      "content": {
+        "key": "damage",
+        "name": "人行道道板破损",
+        "business_domains": [
+          "城管"
+        ],
+        "priority": "P1",
+        "discovery_hint": "人行道铺装可能出现裂缝、缺块、坑洞、高差；纹理与破损难以区分时可补证",
+        "exclusions": "正常接缝、装饰拼花、反光、阴影不直接作为破损",
+        "definition": "检查人行道道板是否存在明确开裂、破碎、缺失、坑洞或异常错位。正常砖缝、井盖、树池、路缘石、阴影、反光和行人遮挡不算破损。需要定位具体区域并解释可见结构；夜间纹理看不清保留无法判断，增强或超分产生的纹理不能单独作为破损证据。",
+        "verification_key": "damage",
+        "observation": {
+          "minimum_context_seconds": 4,
+          "preferred_context_seconds": 8,
+          "maximum_verification_seconds": 12,
+          "camera_motion": "允许移动视角，但不能把摄像机运动当作目标运动；不支持本原型中分钟级停留判定"
+        },
+        "activation_primitive": "pavement_irregularity",
+        "screening": {
+          "scenes": [
+            "sidewalk"
+          ],
+          "objects": [
+            "pavement"
+          ],
+          "behaviors": []
+        },
+        "screening_v2": {
+          "objects_any": [
+            "pavement"
+          ],
+          "anchor_objects_any": [],
+          "missing_target": false,
+          "behavior_is_required_for_exclusion": false,
+          "context_requirements": [],
+          "source_note": "保留已有事件定义；本字段仅用于初筛",
+          "unsupported_object_policy": "retain_with_scene_or_anchor_evidence",
+          "not_detected_policy": "unknown_unless_coverage_validated",
+          "scene_is_context_hint": true,
+          "legacy_only": true
+        },
+        "screening_v3": {
+          "registry_ref": {
+            "id": "zhy.experiment.tool-aligned-options",
+            "version": 9,
+            "contentHash": "da12c89a3fef6fc578fed0ff55c063e7d59ca830e23236b54a7727450fc64f17"
+          },
+          "scenes": {
+            "required_any": [
+              "sidewalk"
+            ],
+            "associated_any": []
+          },
+          "objects": {
+            "required_roles": [
+              {
+                "role": "必要对象",
+                "any_of": [
+                  "pavement"
+                ],
+                "min_count": 1
+              }
+            ],
+            "associated_any": [],
+            "missing_target": false,
+            "target_types": [],
+            "count_rule": "同帧不同目标可证明多个必要角色；跨帧轨迹编号只作数量上界，可关联对象不参与排除"
+          },
+          "behaviors": {
+            "required_any": [],
+            "associated_any": [],
+            "subject_types": []
+          },
+          "supplementary_conditions": [],
+          "rule": "必要场景、必要角色组、必要行为均须可能成立；同组或，不同角色与；未覆盖／观察不足保留候选"
+        }
+      }
+    },
+    {
+      "reference": {
+        "id": "zhy.experiment.event.fight",
+        "version": 16,
+        "contentHash": "45382d017731c2a5c0ab9dc0c503270747122d8a5ebddcb58be86e84fd2236ce"
+      },
+      "content": {
+        "key": "fight",
+        "name": "人员打架斗殴",
+        "business_domains": [
+          "公安"
+        ],
+        "priority": "P0",
+        "discovery_hint": "人与人之间可能存在攻击性接触、推挤、扭打、挥拳或踢打",
+        "exclusions": "普通交谈、同行、靠近、搀扶不直接作为打架",
+        "definition": "检查整个片段是否有人员之间的打架斗殴。依据明确指向他人的挥拳、踢打、推搡或持续扭打，结合连续动作和交互关系。正常走动、围观、劝架或单纯大幅运动不能直接算打架。说明参与者位置、衣着及可见动作；看不清交互时保留无法判断。",
+        "verification_key": "fight",
+        "observation": {
+          "minimum_context_seconds": 4,
+          "preferred_context_seconds": 8,
+          "maximum_verification_seconds": 12,
+          "camera_motion": "允许移动视角，但不能把摄像机运动当作目标运动；不支持本原型中分钟级停留判定"
+        },
+        "activation_primitive": "person_contact",
+        "screening": {
+          "scenes": [],
+          "objects": [
+            "person"
+          ],
+          "behaviors": [
+            "physical_contact"
+          ]
+        },
+        "screening_v2": {
+          "objects_any": [
+            "person"
+          ],
+          "anchor_objects_any": [],
+          "missing_target": false,
+          "behavior_is_required_for_exclusion": false,
+          "context_requirements": [],
+          "source_note": "保留已有事件定义；本字段仅用于初筛",
+          "unsupported_object_policy": "retain_with_scene_or_anchor_evidence",
+          "not_detected_policy": "unknown_unless_coverage_validated",
+          "scene_is_context_hint": true,
+          "legacy_only": true
+        },
+        "screening_v3": {
+          "registry_ref": {
+            "id": "zhy.experiment.tool-aligned-options",
+            "version": 9,
+            "contentHash": "da12c89a3fef6fc578fed0ff55c063e7d59ca830e23236b54a7727450fc64f17"
+          },
+          "scenes": {
+            "required_any": [],
+            "associated_any": []
+          },
+          "objects": {
+            "required_roles": [
+              {
+                "role": "互动人员一",
+                "any_of": [
+                  "person"
+                ],
+                "min_count": 1
+              },
+              {
+                "role": "互动人员二",
+                "any_of": [
+                  "person"
+                ],
+                "min_count": 1
+              }
+            ],
+            "associated_any": [],
+            "missing_target": false,
+            "target_types": [],
+            "count_rule": "同帧不同目标可证明多个必要角色；跨帧轨迹编号只作数量上界，可关联对象不参与排除"
+          },
+          "behaviors": {
+            "required_any": [
+              "physical_contact"
+            ],
+            "associated_any": [],
+            "subject_types": [
+              "person"
+            ]
+          },
+          "supplementary_conditions": [],
+          "rule": "必要场景、必要角色组、必要行为均须可能成立；同组或，不同角色与；未覆盖／观察不足保留候选"
+        }
+      }
+    }
+  ]
+}

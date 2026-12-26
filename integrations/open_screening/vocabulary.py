@@ -1,0 +1,95 @@
+"""Versioned local tool vocabulary and explicit ontology mappings."""
+
+OBJECT_PROMPTS = {
+    "person": ["person"],
+    "car": ["car", "bus"],
+    "truck": ["truck"],
+    "two_wheeler": ["bicycle", "motorcycle", "person riding a bicycle"],
+    "animal": ["dog", "cat", "chicken"],
+    "wheelchair": ["wheelchair"],
+    "building": ["building"],
+    "wall": ["wall"],
+    "door": ["door", "window", "roller shutter"],
+    "pavement": ["road", "sidewalk"],
+    "plant": ["tree", "grass", "bush", "potted plant"],
+    "water": ["river", "water"],
+    "manhole": ["manhole cover", "open manhole"],
+    "barrier": ["barrier"],
+    "pole": ["utility pole"],
+    "utility_box": ["electrical cabinet"],
+    "bench": ["bench"],
+    "hydrant": ["fire hydrant"],
+    "ramp": ["ramp"],
+    "shelter": ["shelter"],
+    "sign": ["signboard"],
+    "poster": ["poster"],
+    "cable": ["electrical wire"],
+    "light": ["lamp"],
+    "waste": ["garbage", "garbage bag"],
+    "bin": ["trash can"],
+    "debris": ["pile of objects", "construction debris"],
+    "stall": ["street food stall", "market stall"],
+    "laundry": ["hanging clothes"],
+    "road_marking": ["road marking"],
+    "bridge": ["bridge"],
+    "scaffold": ["scaffolding"],
+    "drain": ["drain grate"],
+    "planter": ["flower box"],
+    "camera": ["security camera"],
+    "smoke_fire": ["smoke", "fire"],
+}
+# A name in a prompt list is NOT proof that the detector reliably covers it.
+# Every novel label starts advisory-only until independently checked.
+DETECTOR_COVERAGE = {
+    "person": {"mode": "positive_and_reviewed_negative", "min_side_px": 48},
+    "car": {"mode": "positive_and_reviewed_negative", "min_side_px": 48},
+    "two_wheeler": {"mode": "positive_only", "min_side_px": 32},
+}
+SCENE_PROMPTS = {
+    "road": ["an outdoor street or road for motor vehicles"],
+    "sidewalk": ["an outdoor pedestrian sidewalk beside a street"],
+    "shop": ["the entrance or storefront of a shop"],
+    "square": ["an open paved public plaza or square"],
+    "parking_lot": ["an outdoor parking lot with parked cars"],
+    "campus": ["the outdoor grounds of a school or university"],
+    "school_gate": ["the main entrance gate of a school with school buildings behind it"],
+    "park": ["an outdoor park with grass and trees"],
+    "residential": ["a residential neighborhood or apartment courtyard"],
+    "market": ["a food market with stalls and sellers"],
+    "waterfront": ["a river bank or lake shore with visible water"],
+    "construction": ["a construction site with exposed earth and construction equipment"],
+    "transport_hub": ["a bus stop with a shelter beside a road"],
+    "building": ["a building facade seen from outside"],
+    "public_toilet": ["a clearly marked public toilet entrance or restroom facilities"],
+    "waste_site": ["a garbage collection site with garbage bins"],
+    "railway": ["railway tracks or a railway platform"],
+    "indoor": ["an indoor room or entrance lobby with walls and a ceiling"],
+    "outdoor": ["an outdoor environment under the open sky"],
+}
+INDOOR_DISTRACTORS = [
+    "an indoor shop counter and lobby",
+    "an indoor industrial room",
+    "a glass door entrance hall viewed from indoors",
+]
+POLICY_VERSION = 2
+
+OBJECT_PROMPTS.update(
+    {
+        "traffic_sign": ["traffic sign"],
+        "street_name_sign": ["street name sign"],
+        "notice_board": ["public notice board"],
+        "billboard": ["billboard"],
+        "shop_sign": ["store sign"],
+        "banner": ["banner"],
+        "graffiti": ["graffiti"],
+        "traffic_light": ["traffic light"],
+        "street_light": ["street lamp"],
+        "road_barrier": ["road barrier"],
+        "fence": ["fence"],
+        "bus_shelter": ["bus shelter"],
+        "telephone_booth": ["telephone booth"],
+        "air_conditioner": ["air conditioner"],
+        "window_barrier": ["window bars"],
+        "exercise_equipment": ["outdoor exercise equipment"],
+    }
+)

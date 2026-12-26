@@ -1,0 +1,2009 @@
+{
+  "reference": {
+    "id": "zhy.experiment.tool-aligned-options",
+    "version": 9,
+    "contentHash": "da12c89a3fef6fc578fed0ff55c063e7d59ca830e23236b54a7727450fc64f17"
+  },
+  "content": {
+    "dimensions": {
+      "scenes": {
+        "road": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.road",
+            "version": 2,
+            "contentHash": "41a29aeddfde6819859b9fd7585376ccf8440dd9780bb9ee51c56c3d96d15b3a"
+          },
+          "key": "road",
+          "label": "道路及路侧",
+          "includes": [
+            "机动车道",
+            "普通街道",
+            "道路路侧"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "road"
+          ],
+          "missing_mode": "label_miss",
+          "status": "基础类别实验验证，可规则排除",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "sidewalk": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.sidewalk",
+            "version": 2,
+            "contentHash": "4cca7f89abb72e6d86fdfc91ca21acc685fe24666f345fb092bdcdfd19420b60"
+          },
+          "key": "sidewalk",
+          "label": "人行道",
+          "includes": [
+            "人行便道",
+            "步行铺装"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "sidewalk"
+          ],
+          "missing_mode": "label_miss",
+          "status": "基础类别实验验证，可规则排除",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "shop": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.shop",
+            "version": 2,
+            "contentHash": "8486be732216291c961f78a32e5c6538d857082cc7fef17e9f9f4f995b3ba16f"
+          },
+          "key": "shop",
+          "label": "商铺及商圈",
+          "includes": [
+            "商铺入口",
+            "沿街店面"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "shop"
+          ],
+          "missing_mode": "label_miss",
+          "status": "基础类别实验验证，可规则排除",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "square": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.square",
+            "version": 2,
+            "contentHash": "0e00850d08c15203d4d9b72c6577f3aa9e0d53af22deeee1711a22bf7daa05be"
+          },
+          "key": "square",
+          "label": "广场",
+          "includes": [
+            "广场",
+            "开阔公共铺装场地"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "square"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "parking_lot": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.parking_lot",
+            "version": 2,
+            "contentHash": "8e166faff68452edf3b0798fa539cd1f5a2d7f7fc4e36209594594f9fbade697"
+          },
+          "key": "parking_lot",
+          "label": "停车场",
+          "includes": [
+            "停车场"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "parking_lot"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "campus": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.campus",
+            "version": 2,
+            "contentHash": "11ce7c34143640ca269f84593b9585dd4ef980f3efe3619b3f0313b37ebc7fd8"
+          },
+          "key": "campus",
+          "label": "校园及周边",
+          "includes": [
+            "可见校园环境",
+            "学校建筑周边"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "campus"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "park": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.park",
+            "version": 2,
+            "contentHash": "cc2571585e6fa0f1c36236400a28cab622b03f1dfbedc026cb395c6b15172099"
+          },
+          "key": "park",
+          "label": "公园、绿地及路侧绿化环境",
+          "includes": [
+            "公园",
+            "绿地",
+            "道路绿化带"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "park"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "residential": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.residential",
+            "version": 2,
+            "contentHash": "27cbacac1a6701525a9ecf31812a2e671e382f040567b67008d052e333297384"
+          },
+          "key": "residential",
+          "label": "住宅小区及城中村",
+          "includes": [
+            "住宅小区及城中村"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "residential"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "market": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.market",
+            "version": 2,
+            "contentHash": "28c0b2d14b95af26b382c77cf297f12250f9b5913b4cd17d60d0d472d6597593"
+          },
+          "key": "market",
+          "label": "菜市场",
+          "includes": [
+            "菜市场"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "market"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "waterfront": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.waterfront",
+            "version": 2,
+            "contentHash": "2860bd97c1fc0e1de5cf86dcf01422439554673987fdac0b41d20f358b151a21"
+          },
+          "key": "waterfront",
+          "label": "河道及水域",
+          "includes": [
+            "河岸",
+            "湖岸",
+            "可见水域周边"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "waterfront"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "construction": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.construction",
+            "version": 2,
+            "contentHash": "884f41a18af6cd0a949fcc5b71b7bee0491402af388b9bca891efd30e7ed1cc6"
+          },
+          "key": "construction",
+          "label": "施工场地",
+          "includes": [
+            "可见施工场地",
+            "裸土与施工设备区域"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "construction"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "transport_hub": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.transport_hub",
+            "version": 2,
+            "contentHash": "4d8be1d3c807caf5d4e5f22b544be4394f4c6f58c2a074af55052093dd82f4b0"
+          },
+          "key": "transport_hub",
+          "label": "车站及交通枢纽",
+          "includes": [
+            "公交站",
+            "交通枢纽入口"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "transport_hub"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "building": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.building",
+            "version": 2,
+            "contentHash": "185ebb64099766df62a6ae42978c07a87c0adf896a2f0dc3943a7bc8bd75ff27"
+          },
+          "key": "building",
+          "label": "建筑物",
+          "includes": [
+            "building"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "building"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "public_toilet": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.public_toilet",
+            "version": 2,
+            "contentHash": "932ab70028982bfb5357bc3ca13a1254698e2935536bb153e16b6ec23b0ab215"
+          },
+          "key": "public_toilet",
+          "label": "公共厕所",
+          "includes": [
+            "可见公厕入口",
+            "卫生设施场景"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "public_toilet"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "waste_site": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.waste_site",
+            "version": 2,
+            "contentHash": "1324d98ca8ccb192be7a7588ca30248fc9978562ff1fc061ea97ff26752622f4"
+          },
+          "key": "waste_site",
+          "label": "垃圾收集处理点",
+          "includes": [
+            "垃圾收集点",
+            "垃圾桶集中区域"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "waste_site"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "railway": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.railway",
+            "version": 2,
+            "contentHash": "515a8c65a24df836f989428a2d25978bde760b9f23b9a5a70ebb388a3028d423"
+          },
+          "key": "railway",
+          "label": "铁路及轨道交通",
+          "includes": [
+            "铁路及轨道交通"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "railway"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "indoor": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.indoor",
+            "version": 2,
+            "contentHash": "d1e54401cb68f53bddb61b75d1c80940ea624c67433ac0bb095617d353fbc2ce"
+          },
+          "key": "indoor",
+          "label": "一般室内或门厅",
+          "includes": [
+            "一般室内或门厅"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "indoor"
+          ],
+          "missing_mode": "label_miss",
+          "status": "基础类别实验验证，可规则排除",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "outdoor": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.outdoor",
+            "version": 2,
+            "contentHash": "8b823f3d29339c88efd6651256b9e7251eae6388a1e107da3ab3d6f652aea8ec"
+          },
+          "key": "outdoor",
+          "label": "室外开放环境",
+          "includes": [
+            "室外开放环境"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "outdoor"
+          ],
+          "missing_mode": "label_miss",
+          "status": "基础类别实验验证，可规则排除",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        },
+        "school_gate": {
+          "reference": {
+            "id": "zhy.experiment.option.scenes.school_gate",
+            "version": 2,
+            "contentHash": "05b9285da7239fc1c221c10df89c1b23df892894dae42ba413989a8d09a34aef"
+          },
+          "key": "school_gate",
+          "label": "学校门口／校门出入口",
+          "includes": [
+            "校门",
+            "学校出入口"
+          ],
+          "tool_binding": "CLIP本地图像分类；Mask2Former语义区域补充",
+          "tool_outputs": [
+            "school_gate"
+          ],
+          "missing_mode": "positive_only",
+          "status": "功能场景验证不足，未命中保留",
+          "definition": "连续帧取并集；基础视觉场景可按规则匹配，学校门口等功能身份场景缺少充分样本，不以未命中作排除。"
+        }
+      },
+      "objects": {
+        "person": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.person",
+            "version": 2,
+            "contentHash": "a873cb4fe6068d1cce0efd4f298d655592cfcfaa4f78ea97a29a149a3804194e"
+          },
+          "key": "person",
+          "label": "人员",
+          "includes": [
+            "行人",
+            "站立／坐卧人员",
+            "骑手映射为人员"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）",
+          "tool_outputs": [
+            "person"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "car": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.car",
+            "version": 2,
+            "contentHash": "f045a25f214a9fa329549be596cb88ea0750e47c8ede07558b02b365d61d35b1"
+          },
+          "key": "car",
+          "label": "汽车",
+          "includes": [
+            "轿车",
+            "面包车",
+            "公交车"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）",
+          "tool_outputs": [
+            "car",
+            "bus"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "two_wheeler": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.two_wheeler",
+            "version": 2,
+            "contentHash": "6e9c1174cab34888d337ef1d4eecd0c99495497e383444ef9f175aea3ba7e306"
+          },
+          "key": "two_wheeler",
+          "label": "自行车、电动两轮车、摩托车",
+          "includes": [
+            "自行车",
+            "电动车",
+            "摩托车"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）",
+          "tool_outputs": [
+            "bicycle",
+            "motorcycle",
+            "person riding a bicycle"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "pavement": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.pavement",
+            "version": 2,
+            "contentHash": "0cf00057fd146a88a11bce14a058f95e2d4cb980685b4d01666456697b309fee"
+          },
+          "key": "pavement",
+          "label": "路面及铺装",
+          "includes": [
+            "道路地面",
+            "人行道铺装"
+          ],
+          "tool_binding": "Mask2Former＋YOLO-World",
+          "tool_outputs": [
+            "road",
+            "sidewalk"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "item": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.item",
+            "version": 1,
+            "contentHash": "ae1cdd51acc242948cc2fb2da5c4ec99b621a74e332033e7a611b7431e5dcecb"
+          },
+          "key": "item",
+          "label": "物品及货物",
+          "includes": [
+            "一般物品",
+            "货物",
+            "无法明确分类的物品"
+          ],
+          "tool_binding": "尚无直接识别接口",
+          "tool_outputs": [],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "crowd": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.crowd",
+            "version": 1,
+            "contentHash": "1d0c2accff3eb7c12228e5f6dab64485c268bb5eff1b2332f98cb1c85bee1a15"
+          },
+          "key": "crowd",
+          "label": "人群",
+          "includes": [
+            "至少两名可见人员的组合"
+          ],
+          "tool_binding": "人员检测计数组合",
+          "tool_outputs": [],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "animal": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.animal",
+            "version": 2,
+            "contentHash": "0c4e707cc8126de3641aae1ac0142fd92a35a880ceab0e52233551b9fdedddb9"
+          },
+          "key": "animal",
+          "label": "动物",
+          "includes": [
+            "dog",
+            "cat",
+            "chicken"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "dog",
+            "cat",
+            "chicken"
+          ],
+          "missing_mode": "label_miss",
+          "status": "已连接开放词表实验，可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "building": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.building",
+            "version": 2,
+            "contentHash": "f1e349297e6b41b342922b9dcc7b3597a341d1e6c3cff28466b7cd7bdb7bc3db"
+          },
+          "key": "building",
+          "label": "建筑物及外立面",
+          "includes": [
+            "building"
+          ],
+          "tool_binding": "Mask2Former＋YOLO-World",
+          "tool_outputs": [
+            "building"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "facility": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.facility",
+            "version": 2,
+            "contentHash": "0339cfe4489b7a5b2b8e047c16bf9f1799b3bc36aa70cd0f1609dea02319e3b9"
+          },
+          "key": "facility",
+          "label": "公共设施",
+          "includes": [
+            "照明",
+            "箱柜",
+            "护栏",
+            "站亭等公共设施",
+            "未覆盖设施类型保留未知"
+          ],
+          "tool_binding": "已识别设施子类上卷",
+          "tool_outputs": [],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "manhole": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.manhole",
+            "version": 2,
+            "contentHash": "d1bf0af0f188fc2da80766b37d8bc3cf3df6c563d99c5e681ac44c0391252b05"
+          },
+          "key": "manhole",
+          "label": "井盖",
+          "includes": [
+            "manhole cover",
+            "open manhole"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "manhole cover",
+            "open manhole"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "barrier": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.barrier",
+            "version": 2,
+            "contentHash": "bbc7f71e586964d377728f03995e62b56a0502fdc3234ebaf95ac671993220db"
+          },
+          "key": "barrier",
+          "label": "护栏及围挡",
+          "includes": [
+            "barrier"
+          ],
+          "tool_binding": "Mask2Former＋YOLO-World",
+          "tool_outputs": [
+            "barrier"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "sign": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.sign",
+            "version": 2,
+            "contentHash": "a54acdae7d003f2b466f1b5ff47074f45c7b1bb1a7c066f8d4478999e3677ba9"
+          },
+          "key": "sign",
+          "label": "标志标牌及广告",
+          "includes": [
+            "signboard"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "signboard"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "cable": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.cable",
+            "version": 2,
+            "contentHash": "8822e1208c77a29df9a66721a03789ca46e533eada092b1ec8f1b697a8626a09"
+          },
+          "key": "cable",
+          "label": "电线及线缆",
+          "includes": [
+            "electrical wire"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "electrical wire"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "light": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.light",
+            "version": 2,
+            "contentHash": "248f5ecf03df95fde21d3a3a594fd7092c1970384e4cb20d8770c4289900cad6"
+          },
+          "key": "light",
+          "label": "照明及信号灯",
+          "includes": [
+            "lamp"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "lamp"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "waste": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.waste",
+            "version": 2,
+            "contentHash": "c544c0d1899c400a2458f2d35f7edcf41382c027bef3e02b4fa5c9412f779fc4"
+          },
+          "key": "waste",
+          "label": "垃圾及渣土",
+          "includes": [
+            "garbage",
+            "garbage bag"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "garbage",
+            "garbage bag"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "bin": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.bin",
+            "version": 2,
+            "contentHash": "89d62614f6c13803240bd56168197fd34d39fb22da064bccb54b96dfe26b90db"
+          },
+          "key": "bin",
+          "label": "垃圾收集容器",
+          "includes": [
+            "垃圾桶",
+            "垃圾箱"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "trash can"
+          ],
+          "missing_mode": "label_miss",
+          "status": "已连接开放词表实验，可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "plant": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.plant",
+            "version": 2,
+            "contentHash": "357ff797561d083d9300e3a56cc88cc5fe6ba176a9ae401ea892069ab002cf9b"
+          },
+          "key": "plant",
+          "label": "植物绿化",
+          "includes": [
+            "tree",
+            "grass",
+            "bush",
+            "potted plant"
+          ],
+          "tool_binding": "Mask2Former＋YOLO-World",
+          "tool_outputs": [
+            "tree",
+            "grass",
+            "bush",
+            "potted plant"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "water": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.water",
+            "version": 2,
+            "contentHash": "3a9a456e80aed2c44cd77667489908a091ea40ca8837e56bc91d0c3bcb9f2abe"
+          },
+          "key": "water",
+          "label": "水体及积水",
+          "includes": [
+            "river",
+            "water"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "river",
+            "water"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "smoke_fire": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.smoke_fire",
+            "version": 2,
+            "contentHash": "06964d3cd2df324deb54ed8f8ff1411dbb87e82ab689cd94a3fe84d58d919b26"
+          },
+          "key": "smoke_fire",
+          "label": "烟雾或明火",
+          "includes": [
+            "smoke",
+            "fire"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "smoke",
+            "fire"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "stall": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.stall",
+            "version": 2,
+            "contentHash": "b1dcd9ea32a4a8f97701c3a3a1b871aa0630dbc6ca9202c54c001e160861532e"
+          },
+          "key": "stall",
+          "label": "摊位及经营设施",
+          "includes": [
+            "street food stall",
+            "market stall"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "street food stall",
+            "market stall"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "truck": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.truck",
+            "version": 2,
+            "contentHash": "416bc100ba9f04b50f440ab07f8609cf7494fc8f1d52953c05f44ca1062a926b"
+          },
+          "key": "truck",
+          "label": "货车及工程车辆",
+          "includes": [
+            "货车",
+            "工程运输车辆"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）；货车需要检测器交叉确认",
+          "tool_outputs": [
+            "truck"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "camera": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.camera",
+            "version": 2,
+            "contentHash": "9e8ec6a3269a4e4ab3070379e5937a89de69055f465d7bb7ddb57482492f6591"
+          },
+          "key": "camera",
+          "label": "监控摄像头",
+          "includes": [
+            "security camera"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "security camera"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "wheelchair": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.wheelchair",
+            "version": 2,
+            "contentHash": "53bd7a1bcb639ce75417506c71920ec10739250a76b37579df7b73523560b35e"
+          },
+          "key": "wheelchair",
+          "label": "轮椅",
+          "includes": [
+            "wheelchair"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "wheelchair"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "pole": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.pole",
+            "version": 2,
+            "contentHash": "a153d6b8dbf448e3b60e752908d8f4e75b4fe3c36e13b636b4fb32d717e725a4"
+          },
+          "key": "pole",
+          "label": "立杆与电线杆",
+          "includes": [
+            "utility pole"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "utility pole"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "utility_box": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.utility_box",
+            "version": 2,
+            "contentHash": "a864f8259010f7c03bc7343a983e8d05653782200b008678f56f04e49120c124"
+          },
+          "key": "utility_box",
+          "label": "交接箱及电柜",
+          "includes": [
+            "electrical cabinet"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "electrical cabinet"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "bench": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.bench",
+            "version": 2,
+            "contentHash": "3e7035aa83b92346e926edc4cd275199a413a2691b67a82b279b5c96cc581fd8"
+          },
+          "key": "bench",
+          "label": "座椅",
+          "includes": [
+            "bench"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "bench"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "hydrant": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.hydrant",
+            "version": 2,
+            "contentHash": "db59c76824c9b776ec834c5be429c4c372cbfcd8b5f39259ca1d86388b46dd7a"
+          },
+          "key": "hydrant",
+          "label": "消防栓与消防箱",
+          "includes": [
+            "fire hydrant"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "fire hydrant"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "ramp": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.ramp",
+            "version": 2,
+            "contentHash": "cc0b153333c801b2e81302b0cb3f3a31d3440773756452a4b8fd1bb37e12f642"
+          },
+          "key": "ramp",
+          "label": "接坡斜坡",
+          "includes": [
+            "ramp"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "ramp"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "shelter": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.shelter",
+            "version": 2,
+            "contentHash": "3d925cd8562b77fe437b7ad5bee46f036242d80407754a07f78d47b23e18ee51"
+          },
+          "key": "shelter",
+          "label": "亭棚及电话亭",
+          "includes": [
+            "shelter"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "shelter"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "poster": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.poster",
+            "version": 2,
+            "contentHash": "ce79545f8110ecf88c86f2bb10ce098f8d03872fe129c1d5e5b1dc2acdb495f0"
+          },
+          "key": "poster",
+          "label": "张贴物和小广告",
+          "includes": [
+            "poster"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "poster"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "wall": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.wall",
+            "version": 2,
+            "contentHash": "04ea75a17be426acc94df720abd803271034e164d46de1d0bca3f05ddd4bb360"
+          },
+          "key": "wall",
+          "label": "墙体",
+          "includes": [
+            "wall"
+          ],
+          "tool_binding": "Mask2Former＋YOLO-World",
+          "tool_outputs": [
+            "wall"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "door": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.door",
+            "version": 2,
+            "contentHash": "4715802ff742cf357617f5e647d55696d4e7bec48b72c34040debb06bdaad19b"
+          },
+          "key": "door",
+          "label": "门窗及卷帘门",
+          "includes": [
+            "door",
+            "window",
+            "roller shutter"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "door",
+            "window",
+            "roller shutter"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "laundry": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.laundry",
+            "version": 2,
+            "contentHash": "64bcb80c60461f30d17fd5e66347cc52e3882619e8c835bbb61c6b9f093f2660"
+          },
+          "key": "laundry",
+          "label": "晾晒衣物",
+          "includes": [
+            "hanging clothes"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "hanging clothes"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "road_marking": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.road_marking",
+            "version": 2,
+            "contentHash": "99b20dfc8ea4a2c5ebf669435e2e66d6441a6eda6a5c636ca4a6a09c616b471c"
+          },
+          "key": "road_marking",
+          "label": "交通标线",
+          "includes": [
+            "road marking"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "road marking"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "bridge": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.bridge",
+            "version": 2,
+            "contentHash": "912381978e388145d4e4508695439cb29254f7c49c0ee8f282c3ca3b6f4ba49c"
+          },
+          "key": "bridge",
+          "label": "桥梁",
+          "includes": [
+            "bridge"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "bridge"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "scaffold": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.scaffold",
+            "version": 2,
+            "contentHash": "510e2c63689d0b0aed2c3eb3c3d3bf3823050fff83ee457c7d2794169750eb2a"
+          },
+          "key": "scaffold",
+          "label": "脚手架",
+          "includes": [
+            "scaffolding"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "scaffolding"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "drain": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.drain",
+            "version": 2,
+            "contentHash": "41dddad8d76f6fb13af4df3bc69e328cf384cde04ac8987ddb9a23848444985a"
+          },
+          "key": "drain",
+          "label": "排水口",
+          "includes": [
+            "drain grate"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "drain grate"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "debris": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.debris",
+            "version": 2,
+            "contentHash": "fb38320f803ac626a779a9bec2516f1c21495f0db0c56441280990fd9de7f52f"
+          },
+          "key": "debris",
+          "label": "堆放物及障碍物",
+          "includes": [
+            "pile of objects",
+            "construction debris"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "pile of objects",
+            "construction debris"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "planter": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.planter",
+            "version": 2,
+            "contentHash": "29be91cd25cd27f5223731866252e9a29c2e2fed49335a291a6265581ffd86a1"
+          },
+          "key": "planter",
+          "label": "花箱花台",
+          "includes": [
+            "flower box"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "flower box"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "traffic_sign": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.traffic_sign",
+            "version": 2,
+            "contentHash": "73a4c99a168baee93498c72a9d921f37ada3df8872fcf7aa7582de5a4a04244b"
+          },
+          "key": "traffic_sign",
+          "label": "交通标志",
+          "includes": [
+            "traffic sign"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）",
+          "tool_outputs": [
+            "traffic sign"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "street_name_sign": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.street_name_sign",
+            "version": 2,
+            "contentHash": "6fa57ffda5b03fa2769caab3d212927f936a2623fff7c59169114a30bc18d50d"
+          },
+          "key": "street_name_sign",
+          "label": "路名牌",
+          "includes": [
+            "street name sign"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "street name sign"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "notice_board": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.notice_board",
+            "version": 2,
+            "contentHash": "9b0cd4d40ce49be7028e092ddb7ecaf5a744040f6c6003cd375b20fdf2518392"
+          },
+          "key": "notice_board",
+          "label": "公共宣传栏",
+          "includes": [
+            "public notice board"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "public notice board"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "billboard": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.billboard",
+            "version": 2,
+            "contentHash": "928a7ee4e9c58e5cda2ab12fb7bc0b7be58e61b2d24e4cb5880f64a123fa9ca3"
+          },
+          "key": "billboard",
+          "label": "广告牌",
+          "includes": [
+            "billboard"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "billboard"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "shop_sign": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.shop_sign",
+            "version": 2,
+            "contentHash": "81257c7d1a6064c9ad25925676b2852535481a217a0c5e62b24111ba169a6ff7"
+          },
+          "key": "shop_sign",
+          "label": "店招",
+          "includes": [
+            "store sign"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "store sign"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "banner": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.banner",
+            "version": 2,
+            "contentHash": "0dfe3dd88bf486c78584fff50dba68681131371593cd1a4efa80a08f32ce8667"
+          },
+          "key": "banner",
+          "label": "条幅与道旗",
+          "includes": [
+            "banner"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "banner"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "graffiti": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.graffiti",
+            "version": 2,
+            "contentHash": "ce5a2d1a442cfed5bea08a94402735ecfb6d927e5ce25542c6a6434115bc3333"
+          },
+          "key": "graffiti",
+          "label": "涂写痕迹",
+          "includes": [
+            "graffiti"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "graffiti"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "traffic_light": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.traffic_light",
+            "version": 2,
+            "contentHash": "97d90a160a049e590fedae0fd3350c146d50650ad41d5ade2a88358e9d85afbb"
+          },
+          "key": "traffic_light",
+          "label": "交通信号灯",
+          "includes": [
+            "traffic light"
+          ],
+          "tool_binding": "BDD YOLO＋YOLO-World（人物不采信独立姿态）",
+          "tool_outputs": [
+            "traffic light"
+          ],
+          "missing_mode": "label_miss",
+          "status": "可规则排除",
+          "definition": "已支持且工具正常、图像可辨识时，全部绑定输出未命中即缺失。"
+        },
+        "street_light": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.street_light",
+            "version": 2,
+            "contentHash": "a3624713d6034e7ac69547f91556edf79b9ba273b48561fc81996f4a8f612044"
+          },
+          "key": "street_light",
+          "label": "景观灯及路灯",
+          "includes": [
+            "street lamp"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "street lamp"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "road_barrier": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.road_barrier",
+            "version": 2,
+            "contentHash": "22d2b7cd784847182de9c13758555b451535acb4061ee354d7ee3eb3a91f7c28"
+          },
+          "key": "road_barrier",
+          "label": "道路隔离栏",
+          "includes": [
+            "road barrier"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "road barrier"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "fence": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.fence",
+            "version": 2,
+            "contentHash": "1a6655975c8b8d01b2a57ee781ea39ecaf0e7ad41475dd49abe6797315caead1"
+          },
+          "key": "fence",
+          "label": "围墙栅栏",
+          "includes": [
+            "fence"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "fence"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "bus_shelter": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.bus_shelter",
+            "version": 2,
+            "contentHash": "9c6359d79596c0c76fa620549a0558c6465f48773bf9b292df43a1f7323fb922"
+          },
+          "key": "bus_shelter",
+          "label": "公交站亭",
+          "includes": [
+            "bus shelter"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "bus shelter"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "telephone_booth": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.telephone_booth",
+            "version": 2,
+            "contentHash": "f1003ed072d673f75a81fbb8696ea1035dff3a980f934cf919b0a1ced361fa64"
+          },
+          "key": "telephone_booth",
+          "label": "电话亭",
+          "includes": [
+            "telephone booth"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "telephone booth"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "air_conditioner": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.air_conditioner",
+            "version": 2,
+            "contentHash": "44f37c84980116a0428dc6a51f79941d78b4dd20a7130c7500298ef8805c1229"
+          },
+          "key": "air_conditioner",
+          "label": "空调室外机",
+          "includes": [
+            "air conditioner"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "air conditioner"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "window_barrier": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.window_barrier",
+            "version": 2,
+            "contentHash": "fbc01bbff7b8a29f4f11f26b73d50c11c93a531e2f0c236ac430563e8f260461"
+          },
+          "key": "window_barrier",
+          "label": "防盗窗及窗栏",
+          "includes": [
+            "window bars"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "window bars"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        },
+        "exercise_equipment": {
+          "reference": {
+            "id": "zhy.experiment.option.objects.exercise_equipment",
+            "version": 2,
+            "contentHash": "9b41b41a0638bfd9b017dcc658ae5ceb7020c791210077cbc1ec5fec519777f9"
+          },
+          "key": "exercise_equipment",
+          "label": "户外健身设施",
+          "includes": [
+            "outdoor exercise equipment"
+          ],
+          "tool_binding": "YOLO-World开放词表（Grounding DINO已停用自动融合）",
+          "tool_outputs": [
+            "outdoor exercise equipment"
+          ],
+          "missing_mode": "positive_only",
+          "status": "类别验证不足或已发现漏检，未命中保留",
+          "definition": "有输出可匹配；没有输出不作为该类不存在的证明。"
+        }
+      },
+      "behaviors": {
+        "riding": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.riding",
+            "version": 1,
+            "contentHash": "0ba3d99e98dad2d9f3689eaec9913b9301b7076f7c40110722c2f4a6e93568a6"
+          },
+          "key": "riding",
+          "label": "骑行",
+          "includes": [
+            "骑手与两轮车共同出现"
+          ],
+          "tool_binding": "人员／骑手／两轮车规则",
+          "tool_outputs": [
+            "riding"
+          ],
+          "missing_mode": "label_miss",
+          "status": "满足轨迹／姿态前提时可规则排除",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "stationary": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.stationary",
+            "version": 2,
+            "contentHash": "c8414a9cff94c5f247d4959fcfe9bf208899a5f4991c90c45aeee46ecaee1bae"
+          },
+          "key": "stationary",
+          "label": "静止／停放（相对背景）",
+          "includes": [
+            "目标相对背景基本静止",
+            "车辆停放线索"
+          ],
+          "tool_binding": "ByteTrack＋相机运动补偿",
+          "tool_outputs": [
+            "stationary"
+          ],
+          "missing_mode": "label_miss",
+          "status": "满足轨迹／姿态前提时可规则排除",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "moving": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.moving",
+            "version": 2,
+            "contentHash": "bc4118c19fb0c61b537c1a0701a132510010d62ecb6df0326b0103ad1a90bea7"
+          },
+          "key": "moving",
+          "label": "移动（相对背景）",
+          "includes": [
+            "目标相对背景持续位移"
+          ],
+          "tool_binding": "ByteTrack＋相机运动补偿",
+          "tool_outputs": [
+            "moving"
+          ],
+          "missing_mode": "label_miss",
+          "status": "满足轨迹／姿态前提时可规则排除",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "gathering": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.gathering",
+            "version": 1,
+            "contentHash": "0464a1c528b04234fca389e30f76de6e0e412f0d2c2d8aded016f00ea51648fa"
+          },
+          "key": "gathering",
+          "label": "聚集",
+          "includes": [
+            "可见多人组合及聚集线索，不直接等于异常"
+          ],
+          "tool_binding": "人员计数与空间分布",
+          "tool_outputs": [
+            "gathering"
+          ],
+          "missing_mode": "label_miss",
+          "status": "满足轨迹／姿态前提时可规则排除",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "carrying": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.carrying",
+            "version": 1,
+            "contentHash": "f9ca3547443eace0dd12137607c6031747b792709b678a7b644d463d9bb44f78"
+          },
+          "key": "carrying",
+          "label": "搬运",
+          "includes": [
+            "搬运"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "carrying"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "physical_contact": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.physical_contact",
+            "version": 3,
+            "contentHash": "122dce576280b4ac30346f802e9217c897da3e585467f57a23ad8fbd0deed693"
+          },
+          "key": "physical_contact",
+          "label": "人员近接／互动线索",
+          "includes": [
+            "人员框近接／肢体互动线索"
+          ],
+          "tool_binding": "YOLO姿态与人员空间关系",
+          "tool_outputs": [
+            "physical_contact"
+          ],
+          "missing_mode": "positive_only",
+          "status": "仅正向线索",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "chasing": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.chasing",
+            "version": 3,
+            "contentHash": "e38a897d0193c95adb6b95ec6ccec2d420643d8b1d80022b73f810e5538041c8"
+          },
+          "key": "chasing",
+          "label": "追逐／逼近",
+          "includes": [
+            "同向移动且相对距离持续缩短"
+          ],
+          "tool_binding": "双轨迹距离／方向规则",
+          "tool_outputs": [
+            "chasing"
+          ],
+          "missing_mode": "positive_only",
+          "status": "仅正向线索",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "striking": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.striking",
+            "version": 1,
+            "contentHash": "88d4ab012518b6142e3ca52e50929f18b0da2c39cecb27d5313f0dbe3c4a81ad"
+          },
+          "key": "striking",
+          "label": "击打或损毁动作",
+          "includes": [
+            "击打或损毁动作"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "striking"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "falling": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.falling",
+            "version": 1,
+            "contentHash": "5e8c178ba2fab0ea084db91c86700278ea01989222913910befca43eb8869942"
+          },
+          "key": "falling",
+          "label": "倒地、坠落或落水",
+          "includes": [
+            "倒地过程",
+            "坠落",
+            "落水"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "falling"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "climbing": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.climbing",
+            "version": 1,
+            "contentHash": "120f01cd5d4926a20ca92e6dffffac91f68596a2a4dfd03301172b379c660010"
+          },
+          "key": "climbing",
+          "label": "攀爬或翻越",
+          "includes": [
+            "攀爬或翻越"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "climbing"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "selling": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.selling",
+            "version": 1,
+            "contentHash": "75882f97825bc3b3282698ee46a0672d6c53ee24801b3779df2f5736eb0fd856"
+          },
+          "key": "selling",
+          "label": "摆摊或售卖",
+          "includes": [
+            "摆摊或售卖"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "selling"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "discarding": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.discarding",
+            "version": 1,
+            "contentHash": "4150f0b3142d0230c875f1aeda324473dfdb5d25a553d9131b01642bef9251d3"
+          },
+          "key": "discarding",
+          "label": "丢弃、倾倒或抛洒",
+          "includes": [
+            "丢弃、倾倒或抛洒"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "discarding"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "burning": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.burning",
+            "version": 1,
+            "contentHash": "2b248908f52d4a7aaa9f93e0acb6698745768f1f27a2bf881a883d411f6a588e"
+          },
+          "key": "burning",
+          "label": "燃烧或冒烟",
+          "includes": [
+            "烟雾",
+            "明火"
+          ],
+          "tool_binding": "烟火对象正向线索",
+          "tool_outputs": [
+            "burning"
+          ],
+          "missing_mode": "positive_only",
+          "status": "仅正向线索",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "hanging": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.hanging",
+            "version": 1,
+            "contentHash": "ab4c19d42a14ee9b801cc087d7fbe8675d3d4924db3d74e0af7c483d19033079"
+          },
+          "key": "hanging",
+          "label": "悬挂、晾晒或悬垂",
+          "includes": [
+            "悬挂、晾晒或悬垂"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "hanging"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "blocking": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.blocking",
+            "version": 1,
+            "contentHash": "2f980ae3de8e65bc9f322371f87df8026e6e3ae0f89730fc1a0f1e272c3efafb"
+          },
+          "key": "blocking",
+          "label": "占用或阻挡通行",
+          "includes": [
+            "人员／物体阻挡通行"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "blocking"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "crossing": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.crossing",
+            "version": 1,
+            "contentHash": "8046565f27ed6a030d7539560d6572659a3267396b2c403543e6e30f4e03cc05"
+          },
+          "key": "crossing",
+          "label": "进入或穿越区域",
+          "includes": [
+            "跨越或进入指定区域"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "crossing"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "following": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.following",
+            "version": 2,
+            "contentHash": "645a561577c045b7dd086f0223509c3ec320cbc1cdc2608b32ed2eff74900b93"
+          },
+          "key": "following",
+          "label": "同向跟随",
+          "includes": [
+            "同向移动并维持相对距离"
+          ],
+          "tool_binding": "双轨迹距离／方向规则",
+          "tool_outputs": [
+            "following"
+          ],
+          "missing_mode": "positive_only",
+          "status": "仅正向线索",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "lying": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.lying",
+            "version": 2,
+            "contentHash": "fe29f86fc5b394e87c377df192675835d1b8b16fd198f2066c75b17fdd22f7cf"
+          },
+          "key": "lying",
+          "label": "躺卧／倒地姿态",
+          "includes": [
+            "肩髋躯干接近水平的姿态"
+          ],
+          "tool_binding": "YOLO姿态与人员空间关系",
+          "tool_outputs": [
+            "lying"
+          ],
+          "missing_mode": "positive_only",
+          "status": "仅正向线索",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "sitting": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.sitting",
+            "version": 1,
+            "contentHash": "86702519f62ab556131f84448cceec96fa06dc29ec3870d31255247371f86b6d"
+          },
+          "key": "sitting",
+          "label": "坐姿",
+          "includes": [
+            "坐姿"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "sitting"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "running": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.running",
+            "version": 1,
+            "contentHash": "ec0b7c1aea28cdb253755d39e5648a32c4ab81080066b7be15439e4d84bc34ac"
+          },
+          "key": "running",
+          "label": "奔跑",
+          "includes": [
+            "奔跑"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "running"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "waving": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.waving",
+            "version": 1,
+            "contentHash": "165ad35c942c0e0c6cd1ceaa643c5f25c5abb7af0e57e2c43b5674ff92590605"
+          },
+          "key": "waving",
+          "label": "挥手／挥物",
+          "includes": [
+            "挥手／挥物"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "waving"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "wheelie": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.wheelie",
+            "version": 1,
+            "contentHash": "ecf70c17fbbe68d6d56f962974a2e711a5ffec52e385de48cff84eae72ad47e8"
+          },
+          "key": "wheelie",
+          "label": "两轮车翘头",
+          "includes": [
+            "两轮车翘头"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "wheelie"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "collision": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.collision",
+            "version": 1,
+            "contentHash": "7b26e26605fb7dd52b0236de5db3753e36769649ceb46acc21ea69d9743fd864"
+          },
+          "key": "collision",
+          "label": "碰撞",
+          "includes": [
+            "碰撞"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "collision"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "overturn": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.overturn",
+            "version": 1,
+            "contentHash": "77e9da5a4567644627681fe92a430653265a9fcc478eef2c5c80a8907ee88b51"
+          },
+          "key": "overturn",
+          "label": "车辆翻覆",
+          "includes": [
+            "车辆翻覆"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "overturn"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        },
+        "facing_off": {
+          "reference": {
+            "id": "zhy.experiment.option.behaviors.facing_off",
+            "version": 1,
+            "contentHash": "4fdde97865f17b9947aa712d67b3069d38c53e16273176043341cbb7fc66cbdd"
+          },
+          "key": "facing_off",
+          "label": "对峙",
+          "includes": [
+            "双方相向对峙"
+          ],
+          "tool_binding": "本地算法尚未覆盖",
+          "tool_outputs": [
+            "facing_off"
+          ],
+          "missing_mode": "unsupported",
+          "status": "未覆盖，保留条件",
+          "definition": "必须先满足对应主体、轨迹时长、背景补偿或姿态覆盖要求；前提不足返回未知。"
+        }
+      }
+    },
+    "states": [
+      "present",
+      "absent",
+      "unknown",
+      "unrestricted"
+    ],
+    "state_meaning": {
+      "present": "工具已命中",
+      "absent": "已支持的必要条件在可辨识输入中未命中",
+      "unknown": "工具不支持、失败或观察条件不足",
+      "unrestricted": "该事件不限制此项"
+    },
+    "logic": {
+      "across_dimensions": "AND",
+      "within_required_any": "OR",
+      "across_object_roles": "AND",
+      "associated": "不参与排除",
+      "unknown": "保留候选",
+      "actor_count_proof": "同帧不同目标数量证明多角色；跨帧轨迹编号仅作可能数量上界"
+    },
+    "quality": {
+      "min_side_px": 256,
+      "min_mean_luma": 35,
+      "min_sharpness": 15,
+      "max_clipped_fraction": 0.55
+    },
+    "scene_matching": {
+      "relative_threshold": 0.12,
+      "cosine_threshold": 0.2,
+      "usable_top1_threshold": 0.35,
+      "usable_top3_mass": 0.75
+    },
+    "objects_matching": {
+      "bdd_confidence": 0.25,
+      "rider_confidence": 0.35,
+      "world_confidence": 0.25,
+      "world_rider_confidence": 0.4
+    },
+    "quality_review": {
+      "reference": "quality-review-20261216",
+      "followup_reference": "quality-followup-20261216",
+      "keyframe_input_contract": "World, zoom, pose, scene and segmentation consume saved JPEG SHA; dense BDD uses source-video frames",
+      "mobility_zoom": "mobility candidate with no confirmed person, six tiles, confidence 0.4, one person clue per anchor",
+      "scene_evidence_policy": "基础场景可规则匹配，功能场景需对象佐证；身份类场景未确认则未知",
+      "fusion_policy": "reviewed-fusion-20261216-v2",
+      "temporal_vehicle_confirmation": "same track with >=3 car scores >=0.65 may retain later car >=0.30",
+      "grounding_enabled": false,
+      "pose_role": "confirmed_person_ROI_only",
+      "pose_can_create_person": false,
+      "segmentation_model": "Mask2Former Swin-L",
+      "review_scope": "33 provisional visually reviewed anchor images; limited class and sparse pixel checks, not full-catalog accuracy"
+    },
+    "publicationState": "local_experiment_unpublished"
+  }
+}
