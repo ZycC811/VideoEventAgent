@@ -1,0 +1,251 @@
+{
+  "name": "super_resolve",
+  "version": 1,
+  "description": "用 RealESRGAN 对所选区域进行四倍重建。",
+  "when": "普通裁剪仍不清楚时复查小目标。",
+  "prerequisites": "给 bbox、track_id 或显式 full。默认区间中点，轨迹优先最大框。",
+  "returns": "返回原图对照、重建图、来源帧和实际输入尺寸。",
+  "limitations": "重建可能产生虚假细节，不能单独支撑确定结论。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": {
+        "type": "string",
+        "description": "当前已绑定的视频，省略或填 current。禁止文件路径。",
+        "const": "current"
+      },
+      "start": {
+        "type": "number",
+        "description": "窗口内起始秒，含起点。与 end 成对传入。",
+        "minimum": 0,
+        "maximum": 22
+      },
+      "end": {
+        "type": "number",
+        "description": "窗口内结束秒，不含终点。不得超过当前窗口时长。",
+        "exclusiveMinimum": 0,
+        "maximum": 22
+      },
+      "frame": {
+        "type": "string",
+        "description": "选取一张原图，如 F2。与 time 互斥。",
+        "pattern": "^F[1-9][0-9]*$"
+      },
+      "time": {
+        "type": "number",
+        "description": "选取窗口内指定秒的帧，须在所选区间内。轨迹模式可改用 frame。",
+        "minimum": 0,
+        "exclusiveMaximum": 22
+      },
+      "mode": {
+        "type": "string",
+        "description": "bbox 固定坐标，track 跟踪目标，full 全帧。省略时按参数推断。",
+        "enum": [
+          "bbox",
+          "track",
+          "full"
+        ]
+      },
+      "bbox": {
+        "type": "array",
+        "description": "相对整帧的 [左,上,右,下] 坐标，左小于右，上小于下。",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "detection_id": {
+        "type": "string",
+        "description": "当前核验任务的检测批次。省略时取最近一次检测。",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "track_id": {
+        "type": "integer",
+        "description": "该批次的跟踪编号，须已跟踪。",
+        "minimum": 0
+      },
+      "expand": {
+        "type": "number",
+        "description": "以框中心向外扩展的倍率，保留周围环境。",
+        "minimum": 1,
+        "maximum": 3,
+        "default": 1
+      },
+      "max_input_side": {
+        "type": "integer",
+        "description": "输入长边上限，超过 128 时可分块处理，耗时会增加。",
+        "minimum": 64,
+        "maximum": 1280,
+        "default": 128
+      },
+      "device": {
+        "type": "string",
+        "description": "校验当前已加载后端。cpu 对应 ONNX，rknn 对应 RK3588。",
+        "enum": [
+          "auto",
+          "cpu",
+          "rknn"
+        ],
+        "default": "auto"
+      }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "required": [
+            "start"
+          ]
+        },
+        "then": {
+          "required": [
+            "end"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "end"
+          ]
+        },
+        "then": {
+          "required": [
+            "start"
+          ]
+        }
+      },
+      {
+        "not": {
+          "required": [
+            "frame",
+            "time"
+          ]
+        }
+      },
+      {
+        "not": {
+          "required": [
+            "bbox",
+            "track_id"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "bbox"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "bbox"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "track"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "track_id"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bbox"
+                ]
+              },
+              {
+                "required": [
+                  "track_id"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "anyOf": [
+          {
+            "required": [
+              "bbox"
+            ]
+          },
+          {
+            "required": [
+              "track_id"
+            ]
+          },
+          {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "full"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "not": {
+          "required": [
+            "track_id",
+            "time"
+          ]
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "example": {
+    "tool": "super_resolve",
+    "arguments": {
+      "frame": "F3",
+      "bbox": [
+        0.1,
+        0.2,
+        0.4,
+        0.5
+      ]
+    }
+  }
+}

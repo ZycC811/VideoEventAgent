@@ -12,6 +12,10 @@
 
 内含公安 73 张、城管 97 张事件卡。卡库覆盖范围与已通过实测的事件数量应分别统计。涉及身份、布控、业务权限、长时间观察等条件的事件仍需外部证据，结论只供复核。
 
+[核验工具定义和调用示例](docs/tools.md) · [五份板端 JSON](config/tools/) · [原系统工具存档](config/tools/upstream/) · [视觉模型和初筛组件](config/vision_tools.json)
+
+安装后执行 `.venv/bin/python -m edge.tool_catalog` 可查看五个核验工具的参数、描述和用法，以及 99 项初筛标签的实际绑定。每轮核验从同一份定义生成 Qwen 提示词，并按对应的输入结构检查调用。
+
 ## 1. 准备板端文件
 
 推荐将配套的 VideoEventAgent-board.tar.gz 和同名 .sha256 校验文件复制到板端，在空目录执行以下命令。包内已包含源码、6 组 RK3588 图和 ONNX 对照模型、ARM64 Python 3.10 离线依赖、项目内的瑞芯微用户态文件。Qwen 文件使用板端已下载的版本。

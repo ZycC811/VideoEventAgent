@@ -1,0 +1,32 @@
+{
+  "name": "track_objects",
+  "version": 1,
+  "description": "用 ByteTrack 关联同一批检测中的跨帧目标。",
+  "when": "判断运动、停留或选择跟随裁剪的对象。",
+  "prerequisites": "先 detect_objects，省略批次取最近一次。",
+  "returns": "返回批次、轨迹编号、首末时间、帧数、最大框面积和标注图。",
+  "limitations": "遮挡会断轨或换号，轨迹不能确认身份。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "detection_id": {
+        "type": "string",
+        "description": "当前核验任务的检测批次。省略时取最近一次检测。",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "example": {
+    "tool": "track_objects",
+    "arguments": {
+      "detection_id": "D1"
+    }
+  }
+}

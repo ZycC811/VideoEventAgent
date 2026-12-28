@@ -79,10 +79,10 @@ def trigger_frames(video, window, fps, out):
     return frames
 
 
-def track_rows(rows):
+def track_rows(rows, frame_rate=4):
     import supervision as sv
 
-    tracker = sv.ByteTrack(frame_rate=4)
+    tracker = sv.ByteTrack(frame_rate=frame_rate)
     for row in rows:
         boxes = row["objects"]
         for b in boxes:

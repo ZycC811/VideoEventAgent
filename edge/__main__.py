@@ -22,6 +22,7 @@ from integrations.stream_agent.scheduler import WindowPipeline, atomic_json
 
 from .models import NAMES, ROOT, Graph, Mask2Former
 from .qwen import Qwen, compact, trigger
+from .tool_catalog import VISION, screening_bindings, tools_list
 from .verify import verify
 from .vision import perceive, save_image, trigger_frames
 
@@ -93,6 +94,8 @@ def run_video(args, graphs, client, manifest):
         "catalog": sha(args.catalog),
         "vocabulary": sha(ROOT / "config/world-vocabulary.json"),
         "capabilities": sha(ROOT / "integrations/stream_agent/tool_capabilities.json"),
+        "tools": [t["reference"] for t in tools_list()["tools"]],
+        "vision_tools": sha(ROOT / "config/vision_tools.json"),
         "domain": args.domain,
         "screen_only": args.screen_only,
         "conservative": args.conservative,
@@ -147,6 +150,10 @@ def run_video(args, graphs, client, manifest):
                 crosses = any(w["start"] < c < w["end"] for c in cuts)
                 w["scene_id"] = 1000000 + i if crosses else sum(c <= w["start"] for c in cuts)
         atomic_json(path, {"identity": plan, "schedule": schedule})
+        atomic_json(
+            folder / "tool-catalog.json",
+            {**tools_list(), "vision": VISION, "screening": screening_bindings(bool(args.mask2former))},
+        )
 
     def discover(window):
         start = time.monotonic()

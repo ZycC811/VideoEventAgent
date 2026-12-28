@@ -15,7 +15,7 @@
 | BDD 检测、World、姿态 | edge/vision.py 与 edge/models.py | 检测尺寸从 960 调为 640，World 固化 69 个提示短语。局部复查共享同一词表。原先的目标质量门槛和人物框内姿态保留 |
 | 场景、地表、运动 | CLIP ViT-B/16 多视图、SegFormer-B0、Supervision ByteTrack、OpenCV LK/RANSAC | 原最新实验默认 Mask2Former。需要对比时在另装 PyTorch 与 Transformers 的工作站加 --mask2former 本地目录 |
 | 发现 | edge/qwen.py | 单次图片与卡片长度受上下文限制。缩短卡片提示，程序把临时卡号映射回完整事件 ID、版本和内容摘要 |
-| 取证 | edge/verify.py | 每窗 6 张核验预览。检测和跟踪使用约 4 帧/秒及预览帧，模型可裁剪这些预览时刻。超分限单帧 128 像素输入块。工具调用和上下文长度均有上限 |
+| 取证 | [核验工具契约](tools.md)、edge/verify.py 和 edge/evidence.py | 每轮最多 6 张图片。支持区间采样和按轨迹取证。超分默认输入长边 128 像素，超过时可按 128 像素块推理 |
 
 触发和核验共用一组本机权重，请求串行进入服务。触发时发送 enable_thinking=false，核验时发送 true。该参数的实际行为以服务版本和模型模板为准。初筛可以与上一窗口的核验并行，同一视觉图推理加锁。应用不要求服务原生生成 OpenAI function calling 格式。
 

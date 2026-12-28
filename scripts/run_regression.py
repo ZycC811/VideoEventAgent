@@ -1,6 +1,7 @@
 """An actual local video + six graphs. Only the loopback VLM replies are scripted."""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -19,10 +20,10 @@ if __name__ == "__main__":
         parser.error("请指定全新的回归输出目录")
     calls = []
     actions = [
-        ("detect_objects", {}),
-        ("track_objects", {}),
-        ("crop_region", {"frame": "F1", "bbox": [0.2, 0.3, 0.4, 0.5]}),
-        ("enhance_contrast", {"frame": "F1"}),
+        ("detect_objects", {"classes": ["person", "rider", "car"], "detection_id": "D1", "conf": 0.22}),
+        ("track_objects", {"detection_id": "D1"}),
+        ("crop_region", {"time": 0.25, "expand": 1.2, "bbox": [0.2, 0.3, 0.4, 0.5]}),
+        ("enhance_contrast", {"frame": "F1", "clip_limit": 2.5, "tile_grid": 6}),
         ("super_resolve", {"frame": "F1", "bbox": [0.2, 0.3, 0.4, 0.5]}),
     ]
 
@@ -70,4 +71,10 @@ if __name__ == "__main__":
         ]
         if main() != 0 or len(calls) != 5 or main() != 0:
             raise SystemExit("端到端回归失败")
+    jobs = list((args.out / "jobs").glob("*/tools.json"))
+    if len(jobs) != 1:
+        raise SystemExit("缺少实际工具调用记录")
+    receipts = json.loads(jobs[0].read_text())
+    if [(r["tool"], r["arguments"]) for r in receipts] != actions or not all(r["shown"] for r in receipts):
+        raise SystemExit("工具请求与实际执行回执不匹配")
     print("五工具回归通过，模型回复为模拟数据。")

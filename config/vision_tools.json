@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "components": {
+    "bdd": {
+      "name": "BDD YOLO", "stages": ["screen", "verify"], "implementation": "edge.models.detect",
+      "description": "检测行人、骑手、车辆和交通设施等十类目标。",
+      "input": "视频帧和置信度门槛", "output": "类别、像素框、分数", "limits": "小目标或遮挡会漏检。"
+    },
+    "world": {
+      "name": "YOLO-World", "stages": ["screen"], "implementation": "edge.vision.world_boxes",
+      "description": "用固定词表复查整帧和局部候选区域。",
+      "input": "视频帧和已有行人线索", "output": "词表匹配框、类别和分数", "limits": "端侧只支持 config/world-vocabulary.json 中导出的 69 个短语。"
+    },
+    "pose": {
+      "name": "YOLO11n-Pose", "stages": ["screen"], "implementation": "edge.vision.pose_people",
+      "description": "在人员区域提取姿态，辅助判断人员关系。",
+      "input": "视频帧和人物锚框", "output": "人体框及 17 个关键点", "limits": "不能只凭姿态确认身份或行为目的。"
+    },
+    "scene": {
+      "name": "CLIP ViT-B/16", "stages": ["screen"], "implementation": "edge.vision.scene_views",
+      "description": "比较不同视野和场景提示词的语义相似度。",
+      "input": "整帧与局部视图", "output": "各视图的场景相对分数", "limits": "相似度不能确认场所的实际功能。"
+    },
+    "segment": {
+      "name": "SegFormer-B0", "stages": ["screen"], "implementation": "edge.vision.segment",
+      "description": "在 Cityscapes 类别中分割道路、人行道和背景。",
+      "input": "视频帧", "output": "各语义区域占比", "limits": "设备默认使用 SegFormer，工作站对照可指定 Mask2Former。"
+    },
+    "sr": {
+      "name": "RealESRGAN x4", "stages": ["verify"], "implementation": "edge.models.super_resolve",
+      "description": "用固定 128 像素输入图重建局部细节。",
+      "input": "原帧区域", "output": "四倍重建像素", "limits": "生成细节须回看原图。"
+    },
+    "tracking": {
+      "name": "ByteTrack", "stages": ["screen", "verify"], "implementation": "edge.vision.track_rows",
+      "description": "关联连续检测框。", "input": "检测序列", "output": "窗口内轨迹号", "limits": "遮挡会断轨。"
+    },
+    "motion": {
+      "name": "LK / RANSAC", "stages": ["screen"], "implementation": "integrations.open_screening.motion.camera_affine",
+      "description": "估计相机运动并辅助计算相对速度。",
+      "input": "相邻帧及检测框", "output": "仿射矩阵和质量信息", "limits": "纹理不足时无法可靠补偿。"
+    },
+    "clahe": {
+      "name": "CLAHE", "stages": ["verify"], "implementation": "cv2.createCLAHE",
+      "description": "增强亮度通道的局部对比度。", "input": "原帧或区域", "output": "增强图", "limits": "也会放大噪声。"
+    }
+  },
+  "bindingAliases": {
+    "Mask2Former": "SegFormer-B0",
+    "YOLO-World开放词表": "YOLO-World固定词表",
+    "YOLO姿态": "YOLO11n-Pose姿态"
+  }
+}

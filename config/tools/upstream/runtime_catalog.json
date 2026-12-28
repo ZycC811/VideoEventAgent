@@ -1,0 +1,739 @@
+{
+  "tools": [
+    {
+      "name": "crop_region",
+      "description": "Crop a region out of a video at ORIGINAL pixel quality: no enhancement, no upscaling, no invented detail. The crop can come from a track id (needs detection_id from a detect_objects call), from a normalized [x1,y1,x2,y2] box in 0..1 coordinates, or from whole frames. expand widens the box around its centre, which is how surrounding context stays in the crop, for example the ground under a parked car. Why it matters: a region that fills the image is described in far more detail than the same region inside a wide shot, so cropping is usually the cheapest way to make a small target legible.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "track",
+              "bbox",
+              "full"
+            ],
+            "default": "bbox",
+            "description": "Crop source."
+          },
+          "detection_id": {
+            "type": "string",
+            "description": "mode=\"track\": id from detect_objects."
+          },
+          "track_id": {
+            "type": "integer",
+            "description": "mode=\"track\": which target."
+          },
+          "video": {
+            "type": "string",
+            "description": "mode=\"bbox\"/\"full\": absolute video path."
+          },
+          "start": {
+            "type": "number",
+            "description": "mode=\"bbox\"/\"full\": window start (s)."
+          },
+          "end": {
+            "type": "number",
+            "description": "mode=\"bbox\"/\"full\": window end (s)."
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "mode=\"bbox\": [x1,y1,x2,y2] normalized 0..1."
+          },
+          "expand": {
+            "type": "number",
+            "default": 1,
+            "description": "Margin multiplier (>=1.0)."
+          },
+          "fps": {
+            "type": "number",
+            "default": 2,
+            "description": "Sampling rate for bbox/full modes."
+          },
+          "max_frames": {
+            "type": "integer",
+            "default": 6,
+            "description": "Max frames returned (keep payload small)."
+          },
+          "time": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional: crop only this moment inside [start,end); bbox is fixed image coordinates, not target following."
+          }
+        },
+        "required": [
+          "mode",
+          "video",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "detect_objects",
+      "description": "Locate objects in a video window and return their bounding boxes. Runs a YOLO detector across [start, end] and returns per-frame boxes with confidence, annotated preview frames, and a detection_id that other tools can reference for the same batch of detections. Selectable classes: person, rider, car, truck, bus, train, motor, bike, traffic light, traffic sign (default rider). Pick classes to match the object in question: riders for helmet checks, cars for parking, people for fights. Detection runs at fps frames/s while only a subsampled preview set (annotate_fps, default 2) is sent as images, which keeps the payload small. This is the only tool that finds objects; track, crop and super-resolve operate on what it returns, or on coordinates you supply yourself.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "video": {
+            "type": "string",
+            "description": "Absolute path to the video file."
+          },
+          "start": {
+            "type": "number",
+            "description": "Start time in seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "End time in seconds (window ≤ 30 s)."
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "person",
+                "rider",
+                "car",
+                "truck",
+                "bus",
+                "train",
+                "motor",
+                "bike",
+                "traffic light",
+                "traffic sign"
+              ]
+            },
+            "description": "Which object classes to detect. Default [\"rider\"]."
+          },
+          "fps": {
+            "type": "number",
+            "description": "Detection frame rate — the internal tracking rate (default 8).",
+            "default": 8
+          },
+          "conf": {
+            "type": "number",
+            "description": "Detection confidence threshold (default 0.3).",
+            "default": 0.3
+          },
+          "annotate_fps": {
+            "type": "number",
+            "description": "Rate at which preview frames are subsampled from the detection sequence (default 2). With fps=8 this keeps every 4th frame. Does not affect detection.",
+            "default": 2
+          },
+          "max_annotated": {
+            "type": "number",
+            "description": "Maximum annotated frames returned to the model (default 24 — the full 2 fps pool for a 12 s window). Lower it to cut payload for long windows.",
+            "default": 24
+          },
+          "include_empty_previews": {
+            "type": "boolean",
+            "description": "Send every pool frame, including stretches with no rider (default true). Set false to return only frames that contain a detection.",
+            "default": true
+          },
+          "detection_id": {
+            "type": "string",
+            "description": "Optional stable id for reusing results across calls."
+          }
+        },
+        "required": [
+          "video",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enhance_contrast",
+      "description": "Raise LOCAL contrast with CLAHE (Contrast Limited Adaptive Histogram Equalization). Unlike a global brightness curve, it equalises small tiles of the image independently, so differences between neighbouring tones that are hard to make out in the original become visible. Useful whenever the scene is dim, backlit, hazy, over-exposed or simply low-contrast and the distinction between nearby shades matters. The trade-off is real: it cannot recover detail that was never captured, and it equally amplifies noise, reflections and shadows, which can then be mistaken for real structure. Applies to whole frames or to a normalized [x1,y1,x2,y2] box. Returns the enhanced frames plus before/after brightness, contrast and edge counts, so the effect is measurable rather than assumed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "bbox"
+            ],
+            "default": "full",
+            "description": "Enhance whole frames or one normalized box."
+          },
+          "video": {
+            "type": "string",
+            "description": "Absolute path to the video file."
+          },
+          "start": {
+            "type": "number",
+            "description": "Window start in seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "Window end in seconds."
+          },
+          "detection_id": {
+            "type": "string",
+            "description": "Optional: reuse the window stored by a detect_objects call."
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "mode=\"bbox\": [x1,y1,x2,y2] normalized 0..1."
+          },
+          "expand": {
+            "type": "number",
+            "default": 1,
+            "description": "Margin multiplier around the box (>=1.0)."
+          },
+          "fps": {
+            "type": "number",
+            "default": 2,
+            "description": "Sampling rate."
+          },
+          "max_frames": {
+            "type": "integer",
+            "default": 6,
+            "description": "Max frames returned."
+          },
+          "clip_limit": {
+            "type": "number",
+            "default": 2,
+            "description": "CLAHE contrast limit; higher is stronger (default 2.0)."
+          },
+          "tile_grid": {
+            "type": "integer",
+            "default": 8,
+            "description": "CLAHE grid; smaller means more local (default 8)."
+          },
+          "max_side": {
+            "type": "integer",
+            "default": 1600,
+            "description": "Transport cap for previews."
+          }
+        },
+        "required": [
+          "mode",
+          "video",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "super_resolve",
+      "description": "Upscale a region 4x with Real-ESRGAN. The region can be a tracked object (needs detection_id and track_id), a normalized [x1,y1,x2,y2] box in 0..1 coordinates, or a whole frame. expand widens the box around its centre; time picks the moment for the coordinate and full modes. Large inputs are split into overlapping tiles, so the output is a true 4x rather than a 4x of a downscale. Runs on GPU when available. The full-resolution result is written to disk and a size-capped preview is returned. What this adds is a model's reconstruction of detail, not measured pixels. Compare the enhanced image with the original before concluding anything, and prefer a plain crop when real pixels are sufficient.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "track",
+              "bbox",
+              "full"
+            ],
+            "description": "Which region to enhance. Default \"track\".",
+            "default": "track"
+          },
+          "detection_id": {
+            "type": "string",
+            "description": "mode=\"track\": the detection_id from a prior detect_objects call."
+          },
+          "track_id": {
+            "type": "integer",
+            "description": "mode=\"track\": the track_id to super-resolve."
+          },
+          "video": {
+            "type": "string",
+            "description": "mode=\"bbox\"/\"full\": absolute path to the video file."
+          },
+          "start": {
+            "type": "number",
+            "description": "mode=\"bbox\"/\"full\": window start in seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "mode=\"bbox\"/\"full\": window end in seconds."
+          },
+          "time": {
+            "type": "number",
+            "description": "mode=\"bbox\"/\"full\": which moment to grab (defaults to window middle)."
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "mode=\"bbox\": [x1,y1,x2,y2] normalized to 0..1 of the frame."
+          },
+          "expand": {
+            "type": "number",
+            "description": "Margin multiplier around the box (default 1.0). Use ~1.5 to include the ground.",
+            "default": 1
+          },
+          "max_input_side": {
+            "type": "integer",
+            "description": "Cap the SR input before the 4x pass (default 1280). Lower it if the call times out.",
+            "default": 1280
+          },
+          "device": {
+            "type": "string",
+            "description": "Optional override: \"cpu\" or \"cuda:0\". Auto-selects GPU by default."
+          }
+        },
+        "required": [
+          "mode",
+          "video",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "track_objects",
+      "description": "Link detections across frames into tracks. Takes the detection batch identified by detection_id, associates boxes between consecutive frames, and returns a stable track_id per object along with each track's first and last timestamp, frame count and largest box area. Useful whenever identity over time matters: which box in frame 10 is the same object as in frame 30, how long something stayed in view, how large it got. Needs a detection_id produced by a previous detect_objects call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detection_id": {
+            "type": "string",
+            "description": "The detection_id returned by a prior detect_objects call. Required."
+          }
+        },
+        "required": [
+          "detection_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "adapter": [
+    {
+      "name": "detect_objects",
+      "description": "Locate objects in a video window and return their bounding boxes. Runs a YOLO detector across [start, end] and returns per-frame boxes with confidence, annotated preview frames, and a detection_id that other tools can reference for the same batch of detections. Selectable classes: person, rider, car, truck, bus, train, motor, bike, traffic light, traffic sign (default rider). Pick classes to match the object in question: riders for helmet checks, cars for parking, people for fights. Detection runs at fps frames/s while only a subsampled preview set (annotate_fps, default 2) is sent as images, which keeps the payload small. This is the only tool that finds objects; track, crop and super-resolve operate on what it returns, or on coordinates you supply yourself. Adapter: use windowRef and optional start_seconds/end_seconds instead of video/start/end; detection_id is assigned by executor. Returns resultRef for tracking; detection boxes are not track IDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "windowRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Only this registered window; replaces Harness video path. Times are seconds relative to this window."
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative start, paired with end_seconds; interval [start,end)."
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative end, paired with start_seconds, within this window."
+          },
+          "detection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "classes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "person",
+                "rider",
+                "car",
+                "truck",
+                "bus",
+                "train",
+                "motor",
+                "bike",
+                "traffic light",
+                "traffic sign"
+              ]
+            },
+            "description": "Object categories matching the question; default rider."
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 16,
+            "description": "Internal detection/tracking rate, default 8 frames/s."
+          },
+          "conf": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.9,
+            "description": "Detection threshold, default 0.3."
+          },
+          "annotate_fps": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 16,
+            "description": "Preview rate, default 2; must not exceed detection fps."
+          },
+          "max_annotated": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "description": "Maximum annotated images, default 24."
+          },
+          "include_empty_previews": {
+            "type": "boolean",
+            "description": "Include scene-only preview frames, default true."
+          }
+        },
+        "required": [
+          "windowRef"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "track_objects",
+      "description": "Link detections across frames into tracks. Takes the detection batch identified by detection_id, associates boxes between consecutive frames, and returns a stable track_id per object along with each track's first and last timestamp, frame count and largest box area. Useful whenever identity over time matters: which box in frame 10 is the same object as in frame 30, how long something stayed in view, how large it got. Needs a detection_id produced by a previous detect_objects call. Adapter: use detectionRef instead of detection_id. Returns resultRef as trackRef for crop/SR, full observations and at most four representative images. IDs may fragment or switch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "windowRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Only this registered window; replaces Harness video path. Times are seconds relative to this window."
+          },
+          "detectionRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "ResultRef of this window detect_objects batch; replaces detection_id."
+          }
+        },
+        "required": [
+          "windowRef",
+          "detectionRef"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "crop_region",
+      "description": "Crop a region out of a video at ORIGINAL pixel quality: no enhancement, no upscaling, no invented detail. The crop can come from a track id (needs detection_id from a detect_objects call), from a normalized [x1,y1,x2,y2] box in 0..1 coordinates, or from whole frames. expand widens the box around its centre, which is how surrounding context stays in the crop, for example the ground under a parked car. Why it matters: a region that fills the image is described in far more detail than the same region inside a wide shot, so cropping is usually the cheapest way to make a small target legible. Adapter: use windowRef; track mode requires trackRef + track_id. bbox does not follow a person: specify time for one frame or start_seconds/end_seconds for a fixed-coordinate interval. Track mode uses actual observed frames even if target disappears at window end. No required global tool order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "windowRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Only this registered window; replaces Harness video path. Times are seconds relative to this window."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bbox",
+              "track",
+              "full"
+            ],
+            "description": "bbox=fixed image coordinates, track=follow the selected tracked target, full=whole frame."
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "相对于整个采样帧的 [x1,y1,x2,y2] 归一化坐标；x1<x2，y1<y2。"
+          },
+          "detectionRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Private binding for track-mode automatic association."
+          },
+          "trackRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "This window track_objects resultRef, required for track mode. Replaces raw detection_id."
+          },
+          "track_id": {
+            "type": "integer",
+            "description": "Track number from that tracking result; required for track mode."
+          },
+          "expand": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Margin multiplier around centre, default 1.0; ~1.5 retains ground and nearby context."
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative start, paired with end_seconds; interval [start,end)."
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative end, paired with start_seconds, within this window."
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 16,
+            "description": "Sampling rate, default 2 for crop/enhance; track crop inherits detection fps."
+          },
+          "max_frames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "description": "Maximum returned frames, default 6; lower to reduce payload."
+          },
+          "time": {
+            "type": "number",
+            "minimum": 0,
+            "description": "bbox/full: single window-relative frame time; mutually exclusive with interval. bbox must specify time or interval."
+          }
+        },
+        "required": [
+          "windowRef",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enhance_contrast",
+      "description": "Raise LOCAL contrast with CLAHE (Contrast Limited Adaptive Histogram Equalization). Unlike a global brightness curve, it equalises small tiles of the image independently, so differences between neighbouring tones that are hard to make out in the original become visible. Useful whenever the scene is dim, backlit, hazy, over-exposed or simply low-contrast and the distinction between nearby shades matters. The trade-off is real: it cannot recover detail that was never captured, and it equally amplifies noise, reflections and shadows, which can then be mistaken for real structure. Applies to whole frames or to a normalized [x1,y1,x2,y2] box. Returns the enhanced frames plus before/after brightness, contrast and edge counts, so the effect is measurable rather than assumed. Adapter: use windowRef and optional start_seconds/end_seconds. Always processes original video pixels, not previous tool images.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "windowRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Only this registered window; replaces Harness video path. Times are seconds relative to this window."
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative start, paired with end_seconds; interval [start,end)."
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative end, paired with start_seconds, within this window."
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 16,
+            "description": "Sampling rate, default 2 for crop/enhance; track crop inherits detection fps."
+          },
+          "max_frames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "description": "Maximum returned frames, default 6; lower to reduce payload."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "bbox"
+            ],
+            "description": "Default full, or bbox when bbox supplied."
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "相对于整个采样帧的 [x1,y1,x2,y2] 归一化坐标；x1<x2，y1<y2。"
+          },
+          "expand": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Margin multiplier around centre, default 1.0; ~1.5 retains ground and nearby context."
+          },
+          "clip_limit": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "description": "CLAHE strength, default 2."
+          },
+          "tile_grid": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 32,
+            "description": "CLAHE grid, default 8."
+          },
+          "max_side": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 1600,
+            "description": "Preview maximum edge, default 1600."
+          }
+        },
+        "required": [
+          "windowRef"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "super_resolve",
+      "description": "Upscale a region 4x with Real-ESRGAN. The region can be a tracked object (needs detection_id and track_id), a normalized [x1,y1,x2,y2] box in 0..1 coordinates, or a whole frame. expand widens the box around its centre; time picks the moment for the coordinate and full modes. Large inputs are split into overlapping tiles, so the output is a true 4x rather than a 4x of a downscale. Runs on GPU when available. The full-resolution result is written to disk and a size-capped preview is returned. What this adds is a model's reconstruction of detail, not measured pixels. Compare the enhanced image with the original before concluding anything, and prefer a plain crop when real pixels are sufficient. Adapter: use windowRef; track mode requires trackRef + track_id and takes at most two largest-target frames. bbox/full uses window-relative time. Always processes original video pixels; cap is 1280 by default, output preview cap 1600.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "windowRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Only this registered window; replaces Harness video path. Times are seconds relative to this window."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bbox",
+              "track",
+              "full"
+            ],
+            "description": "bbox=fixed image coordinates, track=follow the selected tracked target, full=whole frame."
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "相对于整个采样帧的 [x1,y1,x2,y2] 归一化坐标；x1<x2，y1<y2。"
+          },
+          "detectionRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Private binding for track-mode automatic association."
+          },
+          "trackRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "This window track_objects resultRef, required for track mode. Replaces raw detection_id."
+          },
+          "track_id": {
+            "type": "integer",
+            "description": "Track number from that tracking result; required for track mode."
+          },
+          "expand": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Margin multiplier around centre, default 1.0; ~1.5 retains ground and nearby context."
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative start, paired with end_seconds; interval [start,end)."
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Window-relative end, paired with start_seconds, within this window."
+          },
+          "time": {
+            "type": "number",
+            "minimum": 0,
+            "description": "bbox/full frame time, window-relative; default selected interval midpoint."
+          },
+          "max_input_side": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 1280,
+            "description": "Input edge cap before x4, default 1280; larger input uses overlapping tiles. Lower to reduce latency."
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "cpu",
+              "cuda:0",
+              "cuda:1"
+            ],
+            "description": "Default auto: GPU if available, otherwise CPU."
+          }
+        },
+        "required": [
+          "windowRef",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

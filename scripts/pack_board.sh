@@ -19,7 +19,8 @@ awk '{print $2}' config/models.sha256 config/wheels.sha256 | while read -r path;
 done
 mkdir -p "$stage/VideoEventAgent/vendor"
 cp vendor/{rknn_api.h,librknn3_api.so,librknn3_api_native.so,librknn3_api_rkcp.so,rkllm3-server,rknn3_transfer_proxy,*LICENSE} "$stage/VideoEventAgent/vendor/"
-compressor=(gzip -1)
-if command -v pigz >/dev/null; then compressor=(pigz -p 4 -1); fi
-tar -C "$stage" -cf - VideoEventAgent | "${compressor[@]}" > "$dest"
+# Normalize mtimes, owner and access bits so the local and release builds can be compared.
+tar -C "$stage" --format=gnu --sort=name --mtime="@$(git log -1 --format=%ct)" \
+    --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' -cf - VideoEventAgent \
+    | gzip -n -1 > "$dest"
 (cd "$(dirname "$dest")" && sha256sum "$(basename "$dest")" > "$(basename "$dest").sha256")

@@ -1,0 +1,256 @@
+{
+  "name": "crop_region",
+  "version": 1,
+  "description": "在原始像素上裁剪区域，不增强或放大。",
+  "when": "优先检查小目标，expand 可保留目标周围环境。",
+  "prerequisites": "给 bbox、track_id 或显式 full。跟随目标先跟踪。",
+  "returns": "返回裁剪图、来源帧、时间及实际裁剪范围。",
+  "limitations": "固定框不会跟随运动，跨帧跟人用 track。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": {
+        "type": "string",
+        "description": "当前已绑定的视频，省略或填 current。禁止文件路径。",
+        "const": "current"
+      },
+      "start": {
+        "type": "number",
+        "description": "窗口内起始秒，含起点。与 end 成对传入。",
+        "minimum": 0,
+        "maximum": 22
+      },
+      "end": {
+        "type": "number",
+        "description": "窗口内结束秒，不含终点。不得超过当前窗口时长。",
+        "exclusiveMinimum": 0,
+        "maximum": 22
+      },
+      "frame": {
+        "type": "string",
+        "description": "选取一张原图，如 F2。与 time 互斥。",
+        "pattern": "^F[1-9][0-9]*$"
+      },
+      "time": {
+        "type": "number",
+        "description": "选取窗口内指定秒的帧，须在所选区间内。轨迹模式可改用 frame。",
+        "minimum": 0,
+        "exclusiveMaximum": 22
+      },
+      "mode": {
+        "type": "string",
+        "description": "bbox 固定坐标，track 跟踪目标，full 全帧。省略时按参数推断。",
+        "enum": [
+          "bbox",
+          "track",
+          "full"
+        ]
+      },
+      "bbox": {
+        "type": "array",
+        "description": "相对整帧的 [左,上,右,下] 坐标，左小于右，上小于下。",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "detection_id": {
+        "type": "string",
+        "description": "当前核验任务的检测批次。省略时取最近一次检测。",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "track_id": {
+        "type": "integer",
+        "description": "该批次的跟踪编号，须已跟踪。",
+        "minimum": 0
+      },
+      "expand": {
+        "type": "number",
+        "description": "以框中心向外扩展的倍率，保留周围环境。",
+        "minimum": 1,
+        "maximum": 3,
+        "default": 1
+      },
+      "fps": {
+        "type": "number",
+        "description": "区间采样帧率，轨迹模式沿用检测帧。",
+        "minimum": 0.5,
+        "maximum": 16,
+        "default": 2
+      },
+      "max_frames": {
+        "type": "integer",
+        "description": "最多返回的图片数。",
+        "minimum": 1,
+        "maximum": 24,
+        "default": 6
+      }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "required": [
+            "start"
+          ]
+        },
+        "then": {
+          "required": [
+            "end"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "end"
+          ]
+        },
+        "then": {
+          "required": [
+            "start"
+          ]
+        }
+      },
+      {
+        "not": {
+          "required": [
+            "frame",
+            "time"
+          ]
+        }
+      },
+      {
+        "not": {
+          "required": [
+            "bbox",
+            "track_id"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "bbox"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "bbox"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "track"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "track_id"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bbox"
+                ]
+              },
+              {
+                "required": [
+                  "track_id"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "anyOf": [
+          {
+            "required": [
+              "bbox"
+            ]
+          },
+          {
+            "required": [
+              "track_id"
+            ]
+          },
+          {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "full"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "not": {
+          "required": [
+            "track_id",
+            "time"
+          ]
+        }
+      },
+      {
+        "not": {
+          "required": [
+            "track_id",
+            "fps"
+          ]
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "example": {
+    "tool": "crop_region",
+    "arguments": {
+      "frame": "F1",
+      "bbox": [
+        0.1,
+        0.2,
+        0.5,
+        0.9
+      ]
+    }
+  }
+}

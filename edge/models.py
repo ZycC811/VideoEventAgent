@@ -120,7 +120,7 @@ def detect(graph, image, threshold=0.12, iou=0.6):
     return results
 
 
-def super_resolve(graph, image):
+def _sr_patch(graph, image):
     # A bounded region for RealESRGAN x4. Keep the original aspect ratio.
     h, w = image.shape[:2]
     size = graph.side
@@ -130,6 +130,29 @@ def super_resolve(graph, image):
     patch = cv2.copyMakeBorder(patch, 0, size - nh, 0, size - nw, cv2.BORDER_REFLECT_101)
     result = graph(patch[:, :, ::-1].astype(np.float32) / 255).transpose(1, 2, 0)
     return (result[: 4 * nh, : 4 * nw, ::-1].clip(0, 1) * 255).round().astype(np.uint8)
+
+
+def super_resolve(graph, image, max_input_side=128):
+    """Bound memory before running fixed-size tiles. Discard overlapping context at seams."""
+    h, w = image.shape[:2]
+    if max(h, w) > max_input_side:
+        scale = max_input_side / max(h, w)
+        w, h = max(1, round(w * scale)), max(1, round(h * scale))
+        image = cv2.resize(image, (w, h), interpolation=cv2.INTER_AREA)
+    if max(h, w) <= graph.side:
+        return _sr_patch(graph, image)
+    border = min(12, graph.side // 4)
+    stride = graph.side - 2 * border
+    result = np.empty((h * 4, w * 4, 3), np.uint8)
+    for y in range(0, h, stride):
+        for x in range(0, w, stride):
+            top, left = max(0, y - border), max(0, x - border)
+            bottom, right = min(h, y + stride), min(w, x + stride)
+            tile = _sr_patch(graph, image[top : bottom + border, left : right + border])
+            result[y * 4 : bottom * 4, x * 4 : right * 4] = tile[
+                (y - top) * 4 : (bottom - top) * 4, (x - left) * 4 : (right - left) * 4
+            ]
+    return result
 
 
 class Mask2Former:

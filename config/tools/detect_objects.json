@@ -1,0 +1,132 @@
+{
+  "name": "detect_objects",
+  "version": 1,
+  "description": "BDD YOLO 检测行人、骑手、车辆及交通设施。",
+  "when": "需要定位、计数或后续跟踪时，按目标选择 classes。",
+  "prerequisites": "无需前置工具。",
+  "returns": "返回 detection_id、标注图、目标框、类别和置信度。",
+  "limitations": "漏检不能证明不存在，检测框编号不代表轨迹。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": {
+        "type": "string",
+        "description": "当前已绑定的视频，省略或填 current。禁止文件路径。",
+        "const": "current"
+      },
+      "start": {
+        "type": "number",
+        "description": "窗口内起始秒，含起点。与 end 成对传入。",
+        "minimum": 0,
+        "maximum": 22
+      },
+      "end": {
+        "type": "number",
+        "description": "窗口内结束秒，不含终点。不得超过当前窗口时长。",
+        "exclusiveMinimum": 0,
+        "maximum": 22
+      },
+      "classes": {
+        "type": "array",
+        "description": "类别列表，省略时检测全部十类。",
+        "items": {
+          "type": "string",
+          "enum": [
+            "person",
+            "rider",
+            "car",
+            "truck",
+            "bus",
+            "train",
+            "motor",
+            "bike",
+            "traffic light",
+            "traffic sign"
+          ]
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "fps": {
+        "type": "number",
+        "description": "检测帧率。",
+        "minimum": 0.5,
+        "maximum": 16,
+        "default": 4
+      },
+      "conf": {
+        "type": "number",
+        "description": "最低置信度。",
+        "minimum": 0.05,
+        "maximum": 0.9,
+        "default": 0.12
+      },
+      "annotate_fps": {
+        "type": "number",
+        "description": "预览帧率，不得超过 fps。省略时均匀选帧。",
+        "minimum": 0.5,
+        "maximum": 16
+      },
+      "max_annotated": {
+        "type": "integer",
+        "description": "最多返回的标注图数。",
+        "minimum": 1,
+        "maximum": 24,
+        "default": 6
+      },
+      "include_empty_previews": {
+        "type": "boolean",
+        "description": "是否保留没有目标的预览。",
+        "default": true
+      },
+      "detection_id": {
+        "type": "string",
+        "description": "可指定本窗口未使用的批次名，省略时自动生成。",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+    },
+    "required": [],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "required": [
+            "start"
+          ]
+        },
+        "then": {
+          "required": [
+            "end"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "end"
+          ]
+        },
+        "then": {
+          "required": [
+            "start"
+          ]
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "example": {
+    "tool": "detect_objects",
+    "arguments": {
+      "classes": [
+        "person",
+        "rider"
+      ],
+      "detection_id": "D1"
+    }
+  }
+}
