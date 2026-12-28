@@ -1,6 +1,6 @@
 {
   "name": "super_resolve",
-  "version": 1,
+  "version": 2,
   "description": "用 RealESRGAN 对所选区域进行四倍重建。",
   "when": "普通裁剪仍不清楚时复查小目标。",
   "prerequisites": "给 bbox、track_id 或显式 full。默认区间中点，轨迹优先最大框。",
@@ -83,7 +83,7 @@
       },
       "device": {
         "type": "string",
-        "description": "校验当前已加载后端。cpu 对应 ONNX，rknn 对应 RK3588。",
+        "description": "校验当前已加载后端。cpu 对应 ONNX，rknn 对应 RK3588 或 RK1828。",
         "enum": [
           "auto",
           "cpu",

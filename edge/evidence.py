@@ -292,7 +292,11 @@ class Evidence:
                 if args["device"] not in ("auto", backend):
                     raise ValueError("device 与已加载后端不一致，请通过 --cpu sr 或 --backend 选择")
                 image = super_resolve(graph, image, int(args["max_input_side"]))
-                details.update(input_size=[image.shape[1] // 4, image.shape[0] // 4], device=backend)
+                details.update(
+                    input_size=[image.shape[1] // 4, image.shape[0] // 4],
+                    device=backend,
+                    backend=getattr(graph, "backend", "onnx"),
+                )
             self.source(raw, n)
             images.append(self.output(n, name, image, **details))
         return images

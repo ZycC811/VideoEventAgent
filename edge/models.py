@@ -8,12 +8,14 @@ from threading import Lock
 import cv2
 import numpy as np
 
+from .rk1828 import model_path
+
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ("bdd", "world", "pose", "segment", "scene", "sr")
 
 
 class Graph:
-    def __init__(self, name, folder, backend):
+    def __init__(self, name, folder, backend, engine=None):
         self.spec = json.loads((folder / (name + ".json")).read_text())
         self.shape = tuple(self.spec["output_shape"])
         self.side = self.spec["size"]
@@ -21,7 +23,16 @@ class Graph:
         self.name = name
         self.lock = Lock()
         self.handle = None
-        file = folder / (name + "." + backend)
+        self.folder = folder
+        if backend == "rk1828":
+            if engine is None:
+                raise ValueError("需要 RK1828 推理引擎")
+            self.engine = engine
+            file = model_path(folder, engine.sdk, name)
+            if not file.with_suffix(".weight").is_file():
+                raise FileNotFoundError(file.with_suffix(".weight"))
+        else:
+            file = folder / (name + "." + backend)
         self.path = file
         if not file.is_file():
             raise FileNotFoundError(file)
@@ -45,7 +56,7 @@ class Graph:
             self.handle = self.lib.open_model(bytes(file), self.side, dims, len(self.shape))
             if not self.handle:
                 raise RuntimeError(f"{name} RKNN 加载或张量形状检查失败")
-        else:
+        elif backend != "rk1828":
             raise ValueError(backend)
 
     def __call__(self, rgb):
@@ -55,6 +66,8 @@ class Graph:
         with self.lock:
             if self.backend == "onnx":
                 value = self.session.run(None, {"rgb": rgb.transpose(2, 0, 1)[None]})[0]
+            elif self.backend == "rk1828":
+                value = self.engine.infer(self, rgb)
             else:
                 value = np.empty(self.shape, dtype=np.float32)
                 code = self.lib.run_model(self.handle, rgb.ctypes.data, value.ctypes.data)

@@ -2,7 +2,7 @@
 
 ## 部署分工
 
-主机为 RK3588，协处理器为 RK1828。前者使用 [RKNN-Toolkit2 2.3.2](https://github.com/airockchip/rknn-toolkit2/tree/v2.3.2) 的运行接口，后者使用 [RKNN3 SDK 1.1.0](https://github.com/airockchip/rknn3-toolkit/tree/V1.1.0)。不要把板上带有独立 .weight 的 yolov5s_relu 文件当作 RK3588 的 BDD 检测图，两者平台、类别表和输出布局都可能不同。
+主机为 RK3588，协处理器为 RK1828。前者使用 [RKNN-Toolkit2 2.3.2](https://github.com/airockchip/rknn-toolkit2/tree/v2.3.2) 的运行接口，后者的视觉模型支持 [RKNN3 1.0.0 和 1.1.0](rk1828.md)，自带的 Qwen 启动脚本使用 [RKNN3 SDK 1.1.0](https://github.com/airockchip/rknn3-toolkit/tree/V1.1.0)。不要把板上带有独立 .weight 的 yolov5s_relu 文件当作 RK3588 的 BDD 检测图，两者平台、类别表和输出布局都可能不同。
 
 复用已下载的 Qwen3.5-4B 多模态文件。模型来自其他发行版本时，先检查图和权重、分词器、embedding、输入尺寸、运行库、代理、板端固件及厂商适配说明。参考 [Qwen3.5 多模态模型导出说明](https://github.com/airockchip/rknn3-model-zoo/tree/main/examples/Qwen3_5_VL) 和 [对应版本的服务参数](https://github.com/airockchip/rknn3-toolkit/blob/V1.1.0/rknn3-runtime/rkllm3-server/README_CN.md)。本项目不下载大语言模型、不写入固件、不管理系统服务。
 
@@ -20,6 +20,8 @@
 触发和核验共用一组本机权重，请求串行进入服务。触发时发送 enable_thinking=false，核验时发送 true。该参数的实际行为以服务版本和模型模板为准。初筛可以与上一窗口的核验并行，同一视觉图推理加锁。应用不要求服务原生生成 OpenAI function calling 格式。
 
 ## PC 侧重建视觉模型
+
+以下为 ONNX 与 RK3588 导出步骤。RK1828 直接使用同一批 ONNX 文件，另建转换环境，见 [RK1828 转换和验收](rk1828.md)。
 
 已有配套包时可跳过。导出输入来自原项目的模型目录及已缓存词表。保留原始文件授权，权重不随 Git 源码提交。使用受信任的输入，在 Linux x86_64 运行。
 

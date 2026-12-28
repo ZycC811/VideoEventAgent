@@ -20,6 +20,7 @@ from integrations.open_screening.rule_matching import route
 from integrations.stream_agent.core import load_cards, windows
 from integrations.stream_agent.scheduler import WindowPipeline, atomic_json
 
+from . import rk1828
 from .models import NAMES, ROOT, Graph, Mask2Former
 from .qwen import Qwen, compact, trigger
 from .tool_catalog import VISION, screening_bindings, tools_list
@@ -37,6 +38,15 @@ def sha(path):
 
 def model_identity(args):
     result = {}
+    engine_hashes = {}
+    if args.backend == "rk1828":
+        sdk = args.rk1828_sdk
+        checksums = {
+            path: digest
+            for digest, path in (
+                line.split() for line in (ROOT / "config/rk1828.sha256").read_text().splitlines()
+            )
+        }
     for name in NAMES:
         if name == "segment" and args.mask2former:
             result[name] = {
@@ -47,7 +57,25 @@ def model_identity(args):
                 },
             }
             continue
-        backend = "onnx" if name in args.cpu or args.backend == "onnx" else "rknn"
+        backend = "onnx" if name in args.cpu else "rknn" if name in args.rk3588 else args.backend
+        if backend == "rk1828":
+            graph = rk1828.model_path(args.models, sdk, name)
+            files = {}
+            for key, path in (("graph", graph), ("weight", graph.with_suffix(".weight"))):
+                digest = sha(path)
+                if checksums.get(f"models/rk1828/{sdk}/{path.name}") != digest:
+                    raise ValueError(f"RK1828 文件校验失败 {path}")
+                files[key] = digest
+            if not engine_hashes:
+                engine_hashes = {"bridge": sha(rk1828.BRIDGE), "runtime": sha(rk1828.RUNTIMES[sdk])}
+            result[name] = {
+                "backend": backend,
+                "sdk": sdk,
+                **files,
+                **engine_hashes,
+                "meta": sha(args.models / (name + ".json")),
+            }
+            continue
         result[name] = {
             "backend": backend,
             "graph": sha(args.models / (name + "." + backend)),
@@ -240,7 +268,13 @@ def main():
         "--catalog", type=Path, default=ROOT / "integrations/stream_agent/screening_catalog.json"
     )
     parser.add_argument("--mask2former", type=Path)
-    parser.add_argument("--backend", choices=["rknn", "onnx"], default="rknn")
+    parser.add_argument(
+        "--backend", choices=["rknn", "onnx", "rk1828"], default="rknn", help="rknn 使用 RK3588"
+    )
+    parser.add_argument("--rk1828-sdk", choices=rk1828.RUNTIMES, default="1.0.0")
+    parser.add_argument(
+        "--rk3588", nargs="+", choices=NAMES, default=[], help="将部分 RK1828 工具分配给 RK3588"
+    )
     parser.add_argument("--cpu", nargs="+", choices=NAMES, default=[])
     parser.add_argument("--screen-only", action="store_true")
     parser.add_argument("--conservative", action="store_true", help="保留未检出的必要条件，关闭视觉排除")
@@ -250,6 +284,10 @@ def main():
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.rk3588 and args.backend != "rk1828":
+        parser.error("--rk3588 仅与 --backend rk1828 配合")
+    if set(args.cpu) & set(args.rk3588):
+        parser.error("同一模型不能同时指定 --cpu 与 --rk3588")
     if args.seconds is not None and (not math.isfinite(args.seconds) or args.seconds <= 0):
         parser.error("时长必须为正")
     if not 1 <= args.batch_size <= 30:
@@ -266,12 +304,16 @@ def main():
             local_probe(client, args.out)
             return 0
         identity = model_identity(args)
+        engine = None
+        if any(info["backend"] == "rk1828" for info in identity.values()):
+            engine = rk1828.RK1828(args.rk1828_sdk)
+            stack.callback(engine.close)
         graphs = {}
         for name, info in identity.items():
             g = (
                 Mask2Former(args.mask2former)
                 if info["backend"] == "torch"
-                else Graph(name, args.models, info["backend"])
+                else Graph(name, args.models, info["backend"], engine)
             )
             graphs[name] = g
             stack.callback(g.close)
@@ -298,9 +340,11 @@ def check_models(graphs, folder, identity):
             "min": float(y.min()),
             "max": float(y.max()),
         }
-        if g.backend == "rknn" and (Path(g.path).with_suffix(".onnx")).exists():
-            ref = Graph(name, Path(g.path).parent, "onnx")(rgb)
-            scores = slice(4, None) if name in ("bdd", "world", "pose") else slice(None)
+        if g.backend == "rk1828" or (g.backend == "rknn" and g.path.with_suffix(".onnx").exists()):
+            ref = Graph(name, g.folder, "onnx")(rgb)
+            scores = (
+                slice(4, 5) if name == "pose" else slice(4, None) if name in ("bdd", "world") else slice(None)
+            )
             a, b = y[scores].flatten(), ref[scores].flatten()
             cosine = float(a @ b / max(float(np.linalg.norm(a) * np.linalg.norm(b)), 1e-12))
             report[name].update(cosine=cosine, max_diff=float(np.abs(a - b).max()))

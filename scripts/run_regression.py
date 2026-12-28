@@ -14,7 +14,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("video", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--backend", choices=["onnx", "rknn"], default="onnx")
+    parser.add_argument("--backend", choices=["onnx", "rknn", "rk1828"], default="onnx")
+    parser.add_argument("--rk1828-sdk", choices=["1.0.0", "1.1.0"], default="1.0.0")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("请指定全新的回归输出目录")
@@ -57,6 +58,8 @@ if __name__ == "__main__":
             "run",
             "--backend",
             args.backend,
+            "--rk1828-sdk",
+            args.rk1828_sdk,
             "--domain",
             "公安",
             "--video",

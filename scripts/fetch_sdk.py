@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 V11 = "https://raw.githubusercontent.com/airockchip/rknn3-toolkit/af2989a19d1c62468b7194b60c23f6bbea67cead/rknn3-runtime/"
 V232 = "https://raw.githubusercontent.com/airockchip/rknn-toolkit2/v2.3.2/rknpu2/runtime/Linux/librknn_api/include/"
 ITEMS = {
+    "rknn3-api/include/rknn3_api.h": "fb8cfc9c4852f1b8525e8836fd5fbb7a02ffb725c671f386e28e054368143bbb",
+    "rknn3-api/include/float16.h": "6e230c07bbcfd0ea75c64d44d1b07ed3e549a88d4bb6908b4b9941d4a04fb424",
     "TOOLKIT_LICENSE": "d846f57d942c7dfdca7b8b54f9e8bb39e1e226790dc4f5ee205d6fd678961720",
     "SDK_LICENSE": "d005b4a9a787ac1023fc7d353d9f263047e892b4edb9207303915e4a29b93c8e",
     "rknn3-api/Linux/aarch64/librknn3_api.so": "c6d84cf2104658f11d4d0540250c930e13887cce76d2ccf5d6ffed2ef7efed72",
@@ -34,7 +36,7 @@ if __name__ == "__main__":
         elif args.offline:
             raise SystemExit(f"Missing {dest}")
         else:
-            url = (V232 if header else V11) + name
+            url = (V232 if name == "rknn_api.h" else V11) + name
             if name.endswith("LICENSE"):
                 url = (
                     V232.split("/rknpu2/")[0]
